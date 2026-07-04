@@ -12,17 +12,10 @@ export default function Hero() {
         <div className="flex gap-5 items-center lg:items-start justify-center flex-col">
           <h3 className="flex text-3xl lg:text-4xl gap-2 items-center">
             Hi There!
-            <Image
-              src="https://media.tenor.com/SNL9_xhZl9oAAAAi/waving-hand-joypixels.gif"
-              alt="hand"
-              width={40}
-              height={40}
-              unoptimized
-            />
           </h3>
           <span className="eyebrow">Software · Web · Mobile · Design</span>
           <span className="text-4xl lg:text-5xl font-display font-bold">
-            <ShinyText text="softtechnix" />
+            <ShinyText text="Soft-Technix" />
           </span>
           <span className="flex text-violet text-xl lg:text-2xl font-semibold bg-ink/90 dark:bg-white/5 border border-violet/30 h-20 lg:h-24 w-72 lg:w-80 items-center justify-center px-5 rounded-xl shadow-xl capitalize text-center">
             <Type />
