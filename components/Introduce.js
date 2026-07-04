@@ -1,0 +1,91 @@
+import Image from "next/image";
+import Tilt from "./Tilt";
+import Reveal from "./Reveal";
+import RevealImage from "./RevealImage";
+
+const defaultAvatar =
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKQgw3xZTxibPt2d0cJpoCdpCHCE9slMel8g&s";
+
+const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer" };
+
+const team = [
+  { name: "Mubbshir", role: "Frontend Developer" },
+  { name: "Muhammad Amin Motiwala", role: "Graphic Design & Figma" },
+  { name: "Muhammad Junaid Ali", role: "SEO and Digital Marketing" },
+  { name: "Muhammad Umar Jafar", role: "Laravel PHP Developer" },
+];
+
+export default function Introduce() {
+  return (
+    <div className="relative overflow-hidden">
+      <div className="flex flex-wrap items-center justify-center flex-col lg:flex-row">
+        <Reveal className="w-full lg:w-1/2 flex items-center justify-center flex-col my-10 lg:gap-10">
+          <h1 className="flex text-2xl lg:text-4xl gap-2 my-6 font-display font-bold">
+            <span className="text-violet">Revolution</span> is here
+          </h1>
+          <div className="flex items-center m-auto justify-center w-11/12 lg:w-3/4 lg:mr-10">
+            <p className="leading-relaxed text-base lg:text-lg opacity-85">
+              At Softtechnix we concentrate on delivering successful projects to both
+              local and international clients across software, database handling, web
+              design, mobile applications, digital marketing, and graphic design. We
+              identify highly innovative people who, through a design-centric approach
+              and disciplined execution, ensure every project reaches our clients
+              successfully.
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal className="w-full lg:w-1/2 flex items-center justify-center p-10" delay={150}>
+          <Tilt>
+            <RevealImage src="/man.png" alt="Softtechnix illustration" width={420} height={520} className="rounded-xl" />
+          </Tilt>
+        </Reveal>
+      </div>
+
+      <div className="w-full mt-10">
+        <Reveal className="text-center mb-14">
+          <h2 className="text-4xl lg:text-5xl font-display font-bold tracking-tight">
+            MEET OUR <span className="bg-violet text-white px-2">TEAM</span>
+          </h2>
+        </Reveal>
+
+        {/* Co-founder highlight */}
+        <Reveal className="flex justify-center mb-12">
+          <div className="text-center space-y-3 px-8 py-6 rounded-2xl border border-violet/30 bg-violet/5">
+            <div className="mx-auto w-28 h-28 lg:w-36 lg:h-36 rounded-full overflow-hidden border-4 border-violet shadow-lg bg-white hover:scale-105 transition-transform duration-300">
+              <Image
+                src={defaultAvatar}
+                alt={founder.name}
+                width={144}
+                height={144}
+                className="w-full h-full object-contain p-2"
+              />
+            </div>
+            <h3 className="font-bold text-base lg:text-lg">{founder.name}</h3>
+            <p className="text-xs lg:text-sm text-violet font-semibold uppercase tracking-wide">
+              {founder.role}
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto pb-8">
+          {team.map((member, i) => (
+            <Reveal key={member.name} delay={i * 100} className="text-center space-y-3">
+              <div className="mx-auto w-24 h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden border-4 border-violet/40 shadow-lg bg-white hover:scale-105 transition-transform duration-300">
+                <Image
+                  src={defaultAvatar}
+                  alt={member.name}
+                  width={128}
+                  height={128}
+                  className="w-full h-full object-contain p-2"
+                />
+              </div>
+              <h3 className="font-bold text-sm lg:text-base">{member.name}</h3>
+              <p className="text-xs lg:text-sm opacity-70">{member.role}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Poppins", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink font-body transition-colors duration-300;
+}
+
+.dark body {
+  @apply bg-ink text-paper;
+}
+
+::selection {
+  background: #ad50eb;
+  color: #fff;
+}
+
+/* eyebrow / mono label */
+.eyebrow {
+  @apply font-mono text-xs tracking-[0.25em] uppercase text-violet;
+}
+
+/* signature grid backdrop */
+.grid-backdrop {
+  background-image:
+    linear-gradient(rgba(173, 80, 235, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(173, 80, 235, 0.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ad50eb;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
