@@ -24,10 +24,27 @@ import { FiLock, FiLogOut, FiFolder } from "react-icons/fi";
 import emailjs from "@emailjs/browser";
 import Reveal from "./Reveal";
 
-
+/**
+ * FREE OTP SETUP (no Firebase Blaze plan / Cloud Functions needed):
+ *
+ * 1. Go to https://www.emailjs.com and create a free account (200 emails/month free)
+ * 2. Add an Email Service (e.g. Gmail) under "Email Services" -> copy the Service ID
+ * 3. Create an Email Template under "Email Templates" with variables:
+ *      {{to_email}}  {{otp_code}}
+ *    Example template body: "Your verification code is {{otp_code}}"
+ *    Copy the Template ID
+ * 4. Go to "Account" -> copy your Public Key
+ * 5. Fill in the 3 constants below.
+ *
+ * OTP is generated in the browser and stored temporarily in Firestore
+ * (collection: "signupOtps", doc id = email) with a 5-minute expiry.
+ * This is client-side, so it's not bank-grade secure, but it's totally free
+ * and fine for a simple signup gate.
+ */
 const EMAILJS_SERVICE_ID = "service_qohq5mt";
 const EMAILJS_TEMPLATE_ID = "cw8eari";
 const EMAILJS_PUBLIC_KEY = "uGmq0j4navxBydbVl";
+
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 const STATUS_COLORS = {
@@ -132,14 +149,19 @@ export default function ClientPortal() {
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
         { to_email: email, otp_code: code },
-        { publicKey: EMAILJS_PUBLIC_KEY }
+        EMAILJS_PUBLIC_KEY
       );
 
       setInfo(`We've sent a 6-digit code to ${email}.`);
       setMode("otp");
     } catch (err) {
       console.error(err);
-      setError("Couldn't send verification code. Try again.");
+      const detail = err?.text || err?.message || "";
+      setError(
+        detail
+          ? `Couldn't send verification code: ${detail}`
+          : "Couldn't send verification code. Try again."
+      );
     }
     setLoading(false);
   };
@@ -216,13 +238,16 @@ export default function ClientPortal() {
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
         { to_email: email, otp_code: code },
-        { publicKey: EMAILJS_PUBLIC_KEY }
+        EMAILJS_PUBLIC_KEY
       );
 
       setInfo(`New code sent to ${email}.`);
     } catch (err) {
       console.error(err);
-      setError("Couldn't resend code. Try again.");
+      const detail = err?.text || err?.message || "";
+      setError(
+        detail ? `Couldn't resend code: ${detail}` : "Couldn't resend code. Try again."
+      );
     }
     setLoading(false);
   };
