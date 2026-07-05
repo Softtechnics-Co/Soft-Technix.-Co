@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiPlay, FiX } from "react-icons/fi";
+import { useLanguage } from "./LanguageProvider";
 
 // Replace with a real YouTube video ID once you have an intro/demo reel.
 const YOUTUBE_ID = "REPLACE_WITH_YOUTUBE_ID";
 
 export default function VideoIntroModal() {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const hasVideo = YOUTUBE_ID !== "REPLACE_WITH_YOUTUBE_ID";
 
   return (
@@ -17,7 +19,7 @@ export default function VideoIntroModal() {
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 text-sm font-medium border border-violet/40 px-4 py-2 rounded-full hover:bg-violet/10 transition-colors"
       >
-        <FiPlay className="text-violet" /> Watch Intro
+        <FiPlay className="text-violet" /> {t("hero_watch_intro")}
       </button>
 
       <AnimatePresence>

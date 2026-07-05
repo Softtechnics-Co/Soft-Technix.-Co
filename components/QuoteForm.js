@@ -9,7 +9,7 @@ const initialState = {
   name: "",
   email: "",
   phone: "",
-  projectType: "Website",
+  projectType: "Website Development",
   budget: "",
   timeline: "",
   details: "",
@@ -100,10 +100,10 @@ export default function QuoteForm() {
             onChange={handleChange}
             className="px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 focus:border-violet outline-none transition-colors"
           >
-            <option>Website</option>
-            <option>E-commerce</option>
-            <option>Mobile App</option>
-            <option>Graphic Design</option>
+            <option>Website Development</option>
+            <option>Mobile Application</option>
+            <option>Software Development</option>
+            <option>Logo & Figma Design</option>
             <option>Other</option>
           </select>
           <input

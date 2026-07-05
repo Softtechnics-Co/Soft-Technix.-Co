@@ -1,11 +1,15 @@
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { CurrencyProvider } from "@/components/CurrencyProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ThreeBackground from "@/components/ThreeBackground";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import LiveChatWidget from "@/components/LiveChatWidget";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import Analytics from "@/components/Analytics";
+import MetaPixel from "@/components/MetaPixel";
 
 const SITE_URL = "https://www.softtechnix.com";
 
@@ -56,16 +60,20 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap"
           rel="stylesheet"
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
+        <Analytics />
+        <MetaPixel />
       </head>
       <body className="antialiased">
         <ThemeProvider>
+          <CurrencyProvider>
+          <LanguageProvider>
           <ThreeBackground />
           <Header />
           <main className="min-h-[60vh]">{children}</main>
@@ -73,6 +81,8 @@ export default function RootLayout({ children }) {
           <WhatsAppButton />
           <LiveChatWidget />
           <ExitIntentPopup />
+          </LanguageProvider>
+          </CurrencyProvider>
         </ThemeProvider>
       </body>
     </html>

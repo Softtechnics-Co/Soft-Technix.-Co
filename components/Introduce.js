@@ -1,14 +1,20 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Tilt from "./Tilt";
 import Reveal from "./Reveal";
 import RevealImage from "./RevealImage";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useLanguage } from "./LanguageProvider";
 
 const defaultAvatar =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKQgw3xZTxibPt2d0cJpoCdpCHCE9slMel8g&s";
 
 const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer" };
 
-const team = [
+const staticTeam = [
   { name: "Mubbshir", role: "Frontend Developer" },
   { name: "Muhammad Amin Motiwala", role: "Graphic Design & Figma" },
   { name: "Muhammad Junaid Ali", role: "SEO and Digital Marketing" },
@@ -16,21 +22,31 @@ const team = [
 ];
 
 export default function Introduce() {
+  const { t } = useLanguage();
+  const [dynamicTeam, setDynamicTeam] = useState([]);
+
+  useEffect(() => {
+    const q = query(collection(db, "team"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(
+      q,
+      (snap) => setDynamicTeam(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      () => setDynamicTeam([])
+    );
+    return () => unsub();
+  }, []);
+
+  const team = [...staticTeam, ...dynamicTeam];
+
   return (
     <div className="relative overflow-hidden">
       <div className="flex flex-wrap items-center justify-center flex-col lg:flex-row">
         <Reveal className="w-full lg:w-1/2 flex items-center justify-center flex-col my-10 lg:gap-10">
           <h1 className="flex text-2xl lg:text-4xl gap-2 my-6 font-display font-bold">
-            <span className="text-violet">Revolution</span> is here
+            <span className="text-violet">{t("intro_heading_1")}</span> {t("intro_heading_2")}
           </h1>
           <div className="flex items-center m-auto justify-center w-11/12 lg:w-3/4 lg:mr-10">
             <p className="leading-relaxed text-base lg:text-lg opacity-85">
-              At Softtechnix we concentrate on delivering successful projects to both
-              local and international clients across software, database handling, web
-              design, mobile applications, digital marketing, and graphic design. We
-              identify highly innovative people who, through a design-centric approach
-              and disciplined execution, ensure every project reaches our clients
-              successfully.
+              {t("intro_body")}
             </p>
           </div>
         </Reveal>
@@ -45,7 +61,7 @@ export default function Introduce() {
       <div className="w-full mt-10">
         <Reveal className="text-center mb-14">
           <h2 className="text-4xl lg:text-5xl font-display font-bold tracking-tight">
-            MEET OUR <span className="bg-violet text-white px-2">TEAM</span>
+            {t("intro_meet_team")} <span className="bg-violet text-white px-2">{t("intro_team_word")}</span>
           </h2>
         </Reveal>
 

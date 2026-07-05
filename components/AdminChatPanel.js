@@ -7,12 +7,14 @@ import {
   doc,
   addDoc,
   setDoc,
+  deleteDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
 } from "firebase/firestore";
-import { FiSend, FiUser } from "react-icons/fi";
+import { FiSend, FiUser, FiTrash2 } from "react-icons/fi";
 
 export default function AdminChatPanel() {
   const [sessions, setSessions] = useState([]);
@@ -106,6 +108,15 @@ export default function AdminChatPanel() {
 
   const activeSession = sessions.find((s) => s.id === activeId);
 
+  const deleteSession = async (id, e) => {
+    e.stopPropagation();
+    if (!window.confirm("Delete this conversation? This can't be undone.")) return;
+    const msgsSnap = await getDocs(collection(db, "chats", id, "messages"));
+    await Promise.all(msgsSnap.docs.map((m) => deleteDoc(m.ref)));
+    await deleteDoc(doc(db, "chats", id));
+    if (activeId === id) setActiveId(null);
+  };
+
   return (
     <div className="grid md:grid-cols-3 gap-4 h-[32rem]">
       <div className="border border-violet/15 rounded-2xl overflow-y-auto">
@@ -113,22 +124,33 @@ export default function AdminChatPanel() {
           <p className="text-sm opacity-60 p-4">No conversations yet.</p>
         )}
         {sessions.map((s) => (
-          <button
+          <div
             key={s.id}
-            onClick={() => openSession(s.id)}
-            className={`w-full text-left px-4 py-3 border-b border-violet/10 hover:bg-violet/5 flex items-start gap-2 ${
+            className={`w-full flex items-start gap-2 px-4 py-3 border-b border-violet/10 hover:bg-violet/5 ${
               activeId === s.id ? "bg-violet/10" : ""
             }`}
           >
-            <FiUser className="text-violet mt-0.5 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{s.name || "Visitor"}</p>
-              <p className="text-xs opacity-60 truncate">{s.lastMessage}</p>
-            </div>
-            {s.unreadByAdmin && (
-              <span className="h-2 w-2 rounded-full bg-violet shrink-0 mt-1" />
-            )}
-          </button>
+            <button
+              onClick={() => openSession(s.id)}
+              className="flex items-start gap-2 flex-1 min-w-0 text-left"
+            >
+              <FiUser className="text-violet mt-0.5 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold truncate">{s.name || "Visitor"}</p>
+                <p className="text-xs opacity-60 truncate">{s.lastMessage}</p>
+              </div>
+              {s.unreadByAdmin && (
+                <span className="h-2 w-2 rounded-full bg-violet shrink-0 mt-1" />
+              )}
+            </button>
+            <button
+              onClick={(e) => deleteSession(s.id, e)}
+              aria-label="Delete conversation"
+              className="text-red-500/70 hover:text-red-600 shrink-0 mt-0.5"
+            >
+              <FiTrash2 size={14} />
+            </button>
+          </div>
         ))}
       </div>
 

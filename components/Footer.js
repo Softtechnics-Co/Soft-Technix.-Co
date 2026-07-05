@@ -26,6 +26,7 @@ const QUICK_LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/careers", label: "Careers" },
   { href: "/quote", label: "Get a Quote" },
+  { href: "/portal", label: "Client Portal" },
 ];
 
 const LEGAL_LINKS = [

@@ -1,11 +1,29 @@
-import { caseStudies } from "@/lib/data";
+"use client";
+
+import { useEffect, useState } from "react";
+import { caseStudies as staticStudies } from "@/lib/data";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import CaseStudyCard from "@/components/CaseStudyCard";
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
 
-export const metadata = { title: "Case Studies — Soft-Technix" };
-
 export default function CaseStudiesPage() {
+  const [caseStudies, setCaseStudies] = useState(staticStudies);
+
+  useEffect(() => {
+    const q = query(collection(db, "caseStudies"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const dynamic = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setCaseStudies([...dynamic, ...staticStudies]);
+      },
+      () => setCaseStudies(staticStudies)
+    );
+    return () => unsub();
+  }, []);
+
   return (
     <div className="px-4 pt-10 pb-16">
       <Reveal className="text-center mb-10">

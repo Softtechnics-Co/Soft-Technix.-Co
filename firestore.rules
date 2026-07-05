@@ -1,0 +1,89 @@
+rules_version = '2';
+
+// Deploy with: firebase deploy --only firestore:rules
+// (requires Firebase CLI + `firebase init` once in this project, selecting this file)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // IMPORTANT: replace this with your real admin email(s) — the client portal
+    // uses the same Firebase Auth as the admin, so without this check any
+    // signed-up client could edit or delete other clients' project data.
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ["REPLACE_WITH_YOUR_ADMIN_EMAIL@example.com"];
+    }
+
+    // Anyone can submit a contact form message, but only a signed-in admin can read/manage them.
+    match /contacts/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Anyone can subscribe; only admin can read the list (used for CSV export).
+    match /newsletterSubscribers/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Testimonials: public can read (shown on homepage), only admin can write.
+    match /testimonials/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Blog posts: public can read, only admin can write.
+    match /posts/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Portfolio projects: public can read, only admin can write.
+    match /projects/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // FAQ, team, case studies, pricing packages: public can read, only admin can write.
+    match /faqs/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /team/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /caseStudies/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /pricingPlans/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Client portal: a logged-in client can only read project entries matching
+    // their own email. Only the real admin can create/update/delete entries.
+    match /clientProjects/{id} {
+      allow read: if request.auth != null &&
+        request.auth.token.email == resource.data.clientEmail;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Live chat: a visitor can create/read/update their own chat document and
+    // messages (matched by their own random visitor ID they generated client-side).
+    // Admin (signed in) can read/write every chat.
+    // NOTE: because visitors aren't authenticated, "read: true" here technically lets
+    // anyone who guesses another visitor's random ID read that chat. For stronger
+    // privacy, add Firebase Anonymous Auth and match request.auth.uid == chatId instead.
+    match /chats/{chatId} {
+      allow read, create, update: if true;
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read, create: if true;
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}

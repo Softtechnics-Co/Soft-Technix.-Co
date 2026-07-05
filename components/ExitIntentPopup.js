@@ -21,7 +21,7 @@ export default function ExitIntentPopup() {
     // Small delay so it doesn't fire instantly on page load
     const timer = setTimeout(() => {
       document.addEventListener("mouseleave", handleMouseLeave);
-    }, 20000);
+    }, 4000);
 
     return () => {
       clearTimeout(timer);

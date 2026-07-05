@@ -11,10 +11,11 @@ import {
 import { FaAngular, FaPaintBrush, FaCss3Alt, FaImage, FaPalette } from "react-icons/fa";
 import Link from "next/link";
 import Reveal from "./Reveal";
+import { useLanguage } from "./LanguageProvider";
 
 const groups = [
   {
-    title: "Frontend / Backend Development",
+    titleKey: "services_frontend_backend",
     href: "/portfolio?category=web",
     items: [
       { icon: SiHtml5, name: "HTML5" }, { icon: SiSass, name: "Sass" },
@@ -31,7 +32,7 @@ const groups = [
     ],
   },
   {
-    title: "Software Development",
+    titleKey: "services_software_dev",
     href: "/portfolio?category=mobile",
     items: [
       { icon: SiFirebase, name: "Firebase" }, { icon: SiRedux, name: "Redux" },
@@ -44,7 +45,7 @@ const groups = [
     ],
   },
   {
-    title: "Graphic Designing",
+    titleKey: "services_graphic_design",
     href: "/portfolio?category=design",
     items: [
       { icon: FaImage, name: "Photoshop" },
@@ -57,6 +58,7 @@ const groups = [
 
 function TechCard({ icon: Icon, name, href, delay }) {
   const [active, setActive] = useState(false);
+  const { t } = useLanguage();
 
   return (
     <Reveal delay={delay}>
@@ -83,7 +85,7 @@ function TechCard({ icon: Icon, name, href, delay }) {
               onClick={(e) => e.stopPropagation()}
               className="text-xs underline underline-offset-2 hover:opacity-80"
             >
-              View Projects
+              {t("cta_view_projects")}
             </Link>
           </div>
         </div>
@@ -93,17 +95,18 @@ function TechCard({ icon: Icon, name, href, delay }) {
 }
 
 export default function Techstack() {
+  const { t } = useLanguage();
   return (
     <>
       {groups.map((group) => (
-        <div key={group.title} className="mb-16">
+        <div key={group.titleKey} className="mb-16">
           <Reveal className="text-center mb-6">
             <h2 className="font-display text-3xl lg:text-4xl font-bold italic">
-              {group.title}
+              {t(group.titleKey)}
             </h2>
           </Reveal>
           <p className="text-center text-xs opacity-50 mb-6 lg:hidden">
-            Tap a box to see the tech name
+            {t("services_tap_hint")}
           </p>
           <div className="relative w-full lg:w-4/5 mx-auto flex items-center justify-center flex-wrap gap-3">
             {group.items.map((item, i) => (

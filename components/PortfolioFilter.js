@@ -2,14 +2,39 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { categories, projects } from "@/lib/data";
+import { categories, projects as staticProjects } from "@/lib/data";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import ProjectCard from "./ProjectCard";
 import Reveal from "./Reveal";
+import { useLanguage } from "./LanguageProvider";
+
+const categoryKeyMap = {
+  all: "portfolio_all",
+  web: "portfolio_web",
+  mobile: "portfolio_mobile",
+  game: "portfolio_game",
+  design: "portfolio_design",
+};
 
 export default function PortfolioFilter() {
+  const { t: translate } = useLanguage();
   const searchParams = useSearchParams();
   const [active, setActive] = useState("all");
   const [tag, setTag] = useState(null);
+  const [dynamicProjects, setDynamicProjects] = useState([]);
+
+  useEffect(() => {
+    const q = query(collection(db, "projects"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(
+      q,
+      (snap) => setDynamicProjects(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      () => setDynamicProjects([])
+    );
+    return () => unsub();
+  }, []);
+
+  const projects = [...dynamicProjects, ...staticProjects];
 
   useEffect(() => {
     const fromUrl = searchParams.get("category");
@@ -49,7 +74,7 @@ export default function PortfolioFilter() {
                 : "border-violet/30 hover:bg-violet/10"
             }`}
           >
-            {cat.label}
+            {translate(categoryKeyMap[cat.id] || cat.label)}
           </button>
         ))}
       </div>
@@ -80,7 +105,7 @@ export default function PortfolioFilter() {
         ))}
       </div>
       {filtered.length === 0 && (
-        <p className="text-center opacity-60 mt-10">No projects match this filter yet.</p>
+        <p className="text-center opacity-60 mt-10">{translate("portfolio_empty")}</p>
       )}
     </div>
   );

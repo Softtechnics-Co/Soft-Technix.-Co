@@ -5,8 +5,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { BiLinkExternal } from "react-icons/bi";
 import Tilt from "./Tilt";
+import { useLanguage } from "./LanguageProvider";
 
 export default function ProjectCard({ id, name, about, image, demo, code, tags }) {
+  const { t } = useLanguage();
   return (
     <motion.div
       whileHover={{ y: -6, boxShadow: "0 20px 40px -12px rgba(173,80,235,0.35)" }}
@@ -51,7 +53,7 @@ export default function ProjectCard({ id, name, about, image, demo, code, tags }
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-sm font-medium bg-violet text-white px-4 py-2 rounded-full hover:bg-violet-dark transition-colors"
             >
-              Live Demo <BiLinkExternal />
+              {t("cta_live_demo")} <BiLinkExternal />
             </motion.a>
           )}
           {code && (
@@ -63,7 +65,7 @@ export default function ProjectCard({ id, name, about, image, demo, code, tags }
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-sm font-medium border border-violet/40 px-4 py-2 rounded-full hover:bg-violet/10 transition-colors"
             >
-              Code
+              {t("cta_code")}
             </motion.a>
           )}
           {id && (
@@ -71,7 +73,7 @@ export default function ProjectCard({ id, name, about, image, demo, code, tags }
               href={`/portfolio/${id}`}
               className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
             >
-              Case Study
+              {t("cta_case_study")}
             </Link>
           )}
         </div>

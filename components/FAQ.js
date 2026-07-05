@@ -1,12 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
-import { faqs } from "@/lib/data";
+import { faqs as staticFaqs } from "@/lib/data";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import Reveal from "./Reveal";
 
 export default function FAQ() {
   const [open, setOpen] = useState(0);
+  const [dynamicFaqs, setDynamicFaqs] = useState([]);
+
+  useEffect(() => {
+    const q = query(collection(db, "faqs"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(
+      q,
+      (snap) => setDynamicFaqs(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      () => setDynamicFaqs([])
+    );
+    return () => unsub();
+  }, []);
+
+  const faqs = [...dynamicFaqs, ...staticFaqs];
 
   return (
     <section className="py-16 px-4">

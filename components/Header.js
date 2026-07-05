@@ -9,19 +9,22 @@ import {
 } from "react-icons/ai";
 import { FiUser, FiFileText, FiBriefcase, FiEdit3, FiMenu, FiX, FiTag } from "react-icons/fi";
 import ThemeToggle from "./ThemeToggle";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useLanguage } from "./LanguageProvider";
 
 const LINKS = [
-  { href: "/", label: "Home", icon: AiOutlineHome },
-  { href: "/about", label: "About", icon: FiUser },
-  { href: "/services", label: "Services", icon: AiOutlineFundProjectionScreen },
-  { href: "/portfolio", label: "Portfolio", icon: FiBriefcase },
-  { href: "/pricing", label: "Pricing", icon: FiTag },
-  { href: "/blog", label: "Blog", icon: FiEdit3 },
-  { href: "/contact", label: "Contact", icon: FiFileText },
+  { href: "/", key: "nav_home", icon: AiOutlineHome },
+  { href: "/about", key: "nav_about", icon: FiUser },
+  { href: "/services", key: "nav_services", icon: AiOutlineFundProjectionScreen },
+  { href: "/portfolio", key: "nav_portfolio", icon: FiBriefcase },
+  { href: "/pricing", key: "nav_pricing", icon: FiTag },
+  { href: "/blog", key: "nav_blog", icon: FiEdit3 },
+  { href: "/contact", key: "nav_contact", icon: FiFileText },
 ];
 
 export default function Header() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [showNav, setShowNav] = useState(false);
 
@@ -50,7 +53,7 @@ export default function Header() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-8">
-          {LINKS.map(({ href, label, icon: Icon }) => (
+          {LINKS.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -59,7 +62,7 @@ export default function Header() {
               }`}
             >
               <Icon size={16} />
-              {label}
+              {t(key)}
             </Link>
           ))}
         </nav>
@@ -69,12 +72,14 @@ export default function Header() {
             href="/quote"
             className="text-sm font-semibold bg-violet text-white px-4 py-2 rounded-full hover:bg-violet-dark transition-colors"
           >
-            Get a Quote
+            {t("cta_get_quote")}
           </Link>
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-3 lg:hidden">
+          <LanguageSwitcher compact />
           <ThemeToggle />
           <button
             aria-label="Toggle menu"
@@ -88,7 +93,7 @@ export default function Header() {
 
       {showNav && (
         <nav className="lg:hidden border-t border-violet/10 bg-paper/95 dark:bg-ink/95 backdrop-blur-lg px-4 py-4 flex flex-col gap-4">
-          {LINKS.map(({ href, label, icon: Icon }) => (
+          {LINKS.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -97,14 +102,14 @@ export default function Header() {
               }`}
             >
               <Icon size={18} />
-              {label}
+              {t(key)}
             </Link>
           ))}
           <Link
             href="/quote"
             className="text-center bg-violet text-white px-4 py-2.5 rounded-full text-sm font-semibold"
           >
-            Get a Quote
+            {t("cta_get_quote")}
           </Link>
         </nav>
       )}

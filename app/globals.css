@@ -8,6 +8,12 @@
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
 }
 
+.font-urdu,
+.font-urdu * {
+  font-family: "Noto Nastaliq Urdu", "Segoe UI", serif !important;
+  line-height: 2.2 !important;
+}
+
 html {
   scroll-behavior: smooth;
 }

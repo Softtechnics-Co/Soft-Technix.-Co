@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { db } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
 import {
   collection,
   addDoc,
@@ -11,20 +11,41 @@ import {
   orderBy,
   query,
 } from "firebase/firestore";
-import { FiTrash2, FiLock } from "react-icons/fi";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+} from "firebase/auth";
+import { FiTrash2, FiLock, FiLogOut } from "react-icons/fi";
 import AdminChatPanel from "./AdminChatPanel";
 import AdminBlogPanel from "./AdminBlogPanel";
 import AdminQuotePanel from "./AdminQuotePanel";
 import AdminSubscribersPanel from "./AdminSubscribersPanel";
+import AdminPortfolioPanel from "./AdminPortfolioPanel";
+import AdminFaqPanel from "./AdminFaqPanel";
+import AdminTeamPanel from "./AdminTeamPanel";
+import AdminCaseStudyPanel from "./AdminCaseStudyPanel";
+import AdminPricingPanel from "./AdminPricingPanel";
+import AdminClientsPanel from "./AdminClientsPanel";
 
-// Simple client-side gate — fine for a low-stakes internal tool, but note this
-// is NOT real authentication. For anything sensitive, wire up Firebase Auth instead.
-const ADMIN_PASSWORD = "softtechnix2026";
+// Real Firebase Authentication (email/password). Create the admin account once
+// in Firebase Console → Authentication → Sign-in method → Email/Password → Add user.
 
 export default function AdminPanel() {
   const [authed, setAuthed] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthed(!!user);
+      setAuthChecked(true);
+    });
+    return () => unsub();
+  }, []);
 
   const [testimonials, setTestimonials] = useState([]);
   const [form, setForm] = useState({ name: "", role: "", quote: "", rating: 5 });
@@ -40,15 +61,19 @@ export default function AdminPanel() {
     return () => unsub();
   }, [authed]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setAuthed(true);
-      setError("");
-    } else {
-      setError("Wrong password");
+    setError("");
+    setLoggingIn(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      setError("Invalid email or password");
     }
+    setLoggingIn(false);
   };
+
+  const handleLogout = () => signOut(auth);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -63,6 +88,10 @@ export default function AdminPanel() {
     await deleteDoc(doc(db, "testimonials", id));
   };
 
+  if (!authChecked) {
+    return <div className="min-h-[60vh]" />;
+  }
+
   if (!authed) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center px-4">
@@ -74,6 +103,13 @@ export default function AdminPanel() {
             <FiLock /> <span className="font-semibold">Admin Access</span>
           </div>
           <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Admin email"
+            className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+          />
+          <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -83,10 +119,14 @@ export default function AdminPanel() {
           {error && <p className="text-red-500 text-sm text-center">{error}</p>}
           <button
             type="submit"
-            className="w-full bg-violet text-white py-3 rounded-lg font-semibold hover:bg-violet-dark transition-colors"
+            disabled={loggingIn}
+            className="w-full bg-violet text-white py-3 rounded-lg font-semibold hover:bg-violet-dark transition-colors disabled:opacity-60"
           >
-            Enter
+            {loggingIn ? "Signing in..." : "Sign In"}
           </button>
+          <p className="text-xs opacity-50 text-center">
+            Set up the admin account in Firebase Console → Authentication.
+          </p>
         </form>
       </div>
     );
@@ -94,7 +134,15 @@ export default function AdminPanel() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="font-display text-3xl font-bold mb-6">Admin Dashboard</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-display text-3xl font-bold">Admin Dashboard</h1>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600"
+        >
+          <FiLogOut size={14} /> Sign out
+        </button>
+      </div>
 
       <div className="flex gap-2 mb-8">
         <button
@@ -137,12 +185,66 @@ export default function AdminPanel() {
         >
           Subscribers
         </button>
+        <button
+          onClick={() => setTab("portfolio")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "portfolio" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Portfolio
+        </button>
+        <button
+          onClick={() => setTab("faq")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "faq" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          FAQ
+        </button>
+        <button
+          onClick={() => setTab("team")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "team" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Team
+        </button>
+        <button
+          onClick={() => setTab("casestudies")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "casestudies" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Case Studies
+        </button>
+        <button
+          onClick={() => setTab("pricing")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "pricing" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Pricing
+        </button>
+        <button
+          onClick={() => setTab("clients")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "clients" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Clients
+        </button>
       </div>
 
       {tab === "chat" && <AdminChatPanel />}
       {tab === "blog" && <AdminBlogPanel />}
       {tab === "quote" && <AdminQuotePanel />}
       {tab === "subscribers" && <AdminSubscribersPanel />}
+      {tab === "portfolio" && <AdminPortfolioPanel />}
+      {tab === "faq" && <AdminFaqPanel />}
+      {tab === "team" && <AdminTeamPanel />}
+      {tab === "casestudies" && <AdminCaseStudyPanel />}
+      {tab === "pricing" && <AdminPricingPanel />}
+      {tab === "clients" && <AdminClientsPanel />}
 
       {tab === "testimonials" && (
         <>

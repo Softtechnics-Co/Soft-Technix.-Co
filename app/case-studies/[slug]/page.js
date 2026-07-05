@@ -1,22 +1,38 @@
-import { caseStudies, projects } from "@/lib/data";
+"use client";
+
+import { useEffect, useState } from "react";
+import { caseStudies as staticStudies, projects } from "@/lib/data";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import Image from "next/image";
 import { FiArrowLeft } from "react-icons/fi";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 
-export function generateStaticParams() {
-  return caseStudies.map((s) => ({ slug: s.slug }));
-}
+export default function CaseStudyPage() {
+  const params = useParams();
+  const [study, setStudy] = useState(() =>
+    staticStudies.find((s) => s.slug === params.slug) || null
+  );
+  const [checked, setChecked] = useState(!!study);
 
-export function generateMetadata({ params }) {
-  const study = caseStudies.find((s) => s.slug === params.slug);
-  return { title: study ? `${study.title} — Soft-Technix` : "Case Study — Soft-Technix" };
-}
+  useEffect(() => {
+    if (study) return;
+    const load = async () => {
+      const q = query(collection(db, "caseStudies"), where("slug", "==", params.slug));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        setStudy({ id: snap.docs[0].id, ...snap.docs[0].data() });
+      }
+      setChecked(true);
+    };
+    load();
+  }, [params.slug, study]);
 
-export default function CaseStudyPage({ params }) {
-  const study = caseStudies.find((s) => s.slug === params.slug);
-  if (!study) notFound();
+  if (checked && !study) notFound();
+  if (!study) return <div className="min-h-[40vh]" />;
+
   const project = projects.find((p) => p.id === study.projectId);
 
   return (
