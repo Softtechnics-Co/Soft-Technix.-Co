@@ -8,7 +8,6 @@ import {
   AiOutlineFundProjectionScreen,
 } from "react-icons/ai";
 import { FiUser, FiFileText, FiBriefcase, FiEdit3, FiMenu, FiX, FiTag } from "react-icons/fi";
-import ThemeToggle from "./ThemeToggle";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "./LanguageProvider";
 
@@ -40,11 +39,11 @@ export default function Header() {
     <header
       className={`sticky top-0 z-50 transition-all ${
         scrolled
-          ? "backdrop-blur-lg bg-paper/70 dark:bg-ink/70 shadow-sm border-b border-violet/10"
+          ? "backdrop-blur-lg bg-black/80 shadow-sm border-b border-violet/10"
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 px-4 py-4">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-6 px-6 lg:px-10 py-4">
         <Link
           href="/"
           className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight whitespace-nowrap shrink-0"
@@ -52,7 +51,7 @@ export default function Header() {
           Soft-Technix
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8 flex-1 justify-center min-w-0">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 flex-1 justify-center min-w-0 overflow-hidden">
           {LINKS.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
@@ -67,20 +66,18 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0 ml-auto">
           <Link
             href="/quote"
-            className="text-sm font-semibold bg-violet text-white px-4 py-2 rounded-full hover:bg-violet-dark transition-colors whitespace-nowrap shrink-0"
+            className="text-sm font-semibold bg-violet text-white px-5 py-2 rounded-full hover:bg-violet-dark transition-colors whitespace-nowrap shrink-0"
           >
             {t("cta_get_quote")}
           </Link>
           <LanguageSwitcher />
-          <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-3 lg:hidden shrink-0">
           <LanguageSwitcher compact />
-          <ThemeToggle />
           <button
             aria-label="Toggle menu"
             onClick={() => setShowNav((s) => !s)}
@@ -92,7 +89,7 @@ export default function Header() {
       </div>
 
       {showNav && (
-        <nav className="lg:hidden border-t border-violet/10 bg-paper/95 dark:bg-ink/95 backdrop-blur-lg px-4 py-4 flex flex-col gap-4">
+        <nav className="lg:hidden border-t border-violet/10 bg-black/95 backdrop-blur-lg px-4 py-4 flex flex-col gap-4">
           {LINKS.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
