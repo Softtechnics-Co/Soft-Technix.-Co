@@ -1,7 +1,7 @@
 import Reveal from "./Reveal";
 
-// Replace with your real Calendly link: https://calendly.com/your-handle/intro-call
-const CALENDLY_URL = "https://calendly.com/softtechnics-co/intro-call";
+// Replace with your real Calendly link: https://calendly.com/your-handle/30min
+const CALENDLY_URL = "https://calendly.com/softtechnics-co/30min";
 
 export default function BookCall() {
   return (

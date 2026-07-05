@@ -44,20 +44,20 @@ export default function Header() {
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 py-4">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 px-4 py-4">
         <Link
           href="/"
-          className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight"
+          className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight whitespace-nowrap shrink-0"
         >
           Soft-Technix
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8 flex-1 justify-center min-w-0">
           {LINKS.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className={`relative flex items-center gap-1.5 text-sm font-semibold transition-colors ${
+              className={`relative flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                 pathname === href ? "text-violet" : "hover:text-violet"
               }`}
             >
@@ -67,10 +67,10 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
           <Link
             href="/quote"
-            className="text-sm font-semibold bg-violet text-white px-4 py-2 rounded-full hover:bg-violet-dark transition-colors"
+            className="text-sm font-semibold bg-violet text-white px-4 py-2 rounded-full hover:bg-violet-dark transition-colors whitespace-nowrap shrink-0"
           >
             {t("cta_get_quote")}
           </Link>
@@ -78,7 +78,7 @@ export default function Header() {
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-3 lg:hidden shrink-0">
           <LanguageSwitcher compact />
           <ThemeToggle />
           <button
