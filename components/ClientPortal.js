@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { auth, db } from "@/lib/firebase";
+import { auth, db, functions } from "@/lib/firebase";
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
   onAuthStateChanged,
   signOut,
 } from "firebase/auth";
+import { httpsCallable } from "firebase/functions";
 import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { FiLock, FiLogOut, FiFolder } from "react-icons/fi";
 import Reveal from "./Reveal";
@@ -19,13 +20,18 @@ const STATUS_COLORS = {
   Completed: "bg-green-500",
 };
 
+// "login" -> normal login form
+// "signup" -> email/password entry (step 1 of signup)
+// "otp"    -> OTP entry (step 2 of signup)
 export default function ClientPortal() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [otp, setOtp] = useState("");
+  const [mode, setMode] = useState("login");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
   const [projects, setProjects] = useState([]);
 
@@ -50,22 +56,73 @@ export default function ClientPortal() {
     return () => unsub();
   }, [user]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const resetFormState = () => {
     setError("");
+    setInfo("");
+  };
+
+  // Step: Login (existing accounts)
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    resetFormState();
     setLoading(true);
     try {
-      if (mode === "login") {
-        await signInWithEmailAndPassword(auth, email, password);
-      } else {
-        await createUserWithEmailAndPassword(auth, email, password);
-      }
+      await signInWithEmailAndPassword(auth, email, password);
     } catch (err) {
-      setError(
-        mode === "login"
-          ? "Invalid email or password."
-          : "Couldn't create account — try a different email or a longer password."
-      );
+      setError("Invalid email or password.");
+    }
+    setLoading(false);
+  };
+
+  // Step 1 of signup: send OTP to email
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    resetFormState();
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const sendSignupOtp = httpsCallable(functions, "sendSignupOtp");
+      await sendSignupOtp({ email, password });
+      setInfo(`We've sent a 6-digit code to ${email}.`);
+      setMode("otp");
+    } catch (err) {
+      setError(err?.message || "Couldn't send verification code. Try again.");
+    }
+    setLoading(false);
+  };
+
+  // Step 2 of signup: verify OTP, then auto-login
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    resetFormState();
+    setLoading(true);
+    try {
+      const verifySignupOtp = httpsCallable(functions, "verifySignupOtp");
+      const result = await verifySignupOtp({ email, code: otp });
+      const token = result.data?.token;
+      if (!token) throw new Error("Verification failed. Please try again.");
+      await signInWithCustomToken(auth, token);
+      // onAuthStateChanged will pick up the new session automatically
+    } catch (err) {
+      setError(err?.message || "Invalid or expired code. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  const handleResendOtp = async () => {
+    resetFormState();
+    setLoading(true);
+    try {
+      const sendSignupOtp = httpsCallable(functions, "sendSignupOtp");
+      await sendSignupOtp({ email, password });
+      setInfo(`New code sent to ${email}.`);
+    } catch (err) {
+      setError(err?.message || "Couldn't resend code. Try again.");
     }
     setLoading(false);
   };
@@ -76,55 +133,126 @@ export default function ClientPortal() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center px-4">
         <form
-          onSubmit={handleSubmit}
+          onSubmit={
+            mode === "login"
+              ? handleLogin
+              : mode === "signup"
+              ? handleSendOtp
+              : handleVerifyOtp
+          }
           className="w-full max-w-sm border border-violet/20 rounded-2xl p-8 space-y-4 bg-white/60 dark:bg-white/5"
         >
           <div className="flex items-center gap-2 justify-center text-violet mb-2">
             <FiLock /> <span className="font-semibold">Client Portal</span>
           </div>
-          <div className="flex gap-2 justify-center text-xs mb-2">
-            <button
-              type="button"
-              onClick={() => setMode("login")}
-              className={mode === "login" ? "text-violet font-semibold" : "opacity-60"}
-            >
-              Log In
-            </button>
-            <span className="opacity-30">|</span>
-            <button
-              type="button"
-              onClick={() => setMode("signup")}
-              className={mode === "signup" ? "text-violet font-semibold" : "opacity-60"}
-            >
-              Create Account
-            </button>
-          </div>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Your email"
-            className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
-          />
-          {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-violet text-white py-3 rounded-lg font-semibold hover:bg-violet-dark transition-colors disabled:opacity-60"
-          >
-            {loading ? "Please wait..." : mode === "login" ? "Log In" : "Create Account"}
-          </button>
-          <p className="text-xs opacity-50 text-center">
-            Use the same email your project was set up with, so we can match it to
-            your account.
-          </p>
+
+          {mode !== "otp" && (
+            <div className="flex gap-2 justify-center text-xs mb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  resetFormState();
+                }}
+                className={mode === "login" ? "text-violet font-semibold" : "opacity-60"}
+              >
+                Log In
+              </button>
+              <span className="opacity-30">|</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("signup");
+                  resetFormState();
+                }}
+                className={mode === "signup" ? "text-violet font-semibold" : "opacity-60"}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
+
+          {mode === "otp" ? (
+            <>
+              <p className="text-sm text-center opacity-70">
+                Enter the 6-digit code sent to <strong>{email}</strong>
+              </p>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                placeholder="123456"
+                className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet text-center tracking-[0.5em] text-lg"
+              />
+              {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+              {info && !error && (
+                <p className="text-green-600 text-sm text-center">{info}</p>
+              )}
+              <button
+                type="submit"
+                disabled={loading || otp.length !== 6}
+                className="w-full bg-violet text-white py-3 rounded-lg font-semibold hover:bg-violet-dark transition-colors disabled:opacity-60"
+              >
+                {loading ? "Verifying..." : "Verify & Continue"}
+              </button>
+              <div className="flex justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("signup");
+                    setOtp("");
+                    resetFormState();
+                  }}
+                  className="opacity-60 hover:opacity-100"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={loading}
+                  className="text-violet hover:underline disabled:opacity-60"
+                >
+                  Resend code
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email"
+                className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+              />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full px-4 py-3 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+              />
+              {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-violet text-white py-3 rounded-lg font-semibold hover:bg-violet-dark transition-colors disabled:opacity-60"
+              >
+                {loading
+                  ? "Please wait..."
+                  : mode === "login"
+                  ? "Log In"
+                  : "Send Verification Code"}
+              </button>
+              <p className="text-xs opacity-50 text-center">
+                Use the same email your project was set up with, so we can match it to
+                your account.
+              </p>
+            </>
+          )}
         </form>
       </div>
     );
