@@ -42,7 +42,7 @@ import Reveal from "./Reveal";
  * and fine for a simple signup gate.
  */
 const EMAILJS_SERVICE_ID = "service_qohq5mt";
-const EMAILJS_TEMPLATE_ID = "cw8eari";
+const EMAILJS_TEMPLATE_ID = "template_pwo40vn";
 const EMAILJS_PUBLIC_KEY = "uGmq0j4navxBydbVl";
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
