@@ -24,7 +24,12 @@ export default function Testimonials() {
     return () => unsub();
   }, []);
 
-  const all = [...dynamicTestimonials, ...staticTestimonials];
+  const all = [
+    ...dynamicTestimonials.filter((t) => t.approved !== false),
+    ...staticTestimonials,
+  ];
+
+  if (all.length === 0) return null;
 
   return (
     <section className="py-20 px-4">

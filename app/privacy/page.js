@@ -1,11 +1,10 @@
-import Reveal from "@/components/Reveal";
+import LegalContent from "@/components/LegalContent";
 
 export const metadata = { title: "Privacy Policy — Soft-Technix" };
 
 export default function PrivacyPage() {
   return (
-    <Reveal className="px-4 pt-10 pb-20 max-w-2xl mx-auto">
-      <h1 className="font-display text-3xl font-bold mb-6">Privacy Policy</h1>
+    <LegalContent docId="privacyContent" title="Privacy Policy">
       <div className="space-y-5 text-sm leading-relaxed opacity-85">
         <p>Last updated: {new Date().getFullYear()}</p>
 
@@ -61,6 +60,6 @@ export default function PrivacyPage() {
           protection laws (e.g. GDPR).
         </p>
       </div>
-    </Reveal>
+    </LegalContent>
   );
 }

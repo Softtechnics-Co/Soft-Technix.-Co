@@ -32,7 +32,12 @@ export default function LiveChatWidget() {
   const [nameSet, setNameSet] = useState(false);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const [projectContext, setProjectContext] = useState(null); // { id, name } | null
   const bottomRef = useRef(null);
+
+  // The actual Firestore chat document id — a separate thread per project
+  // when opened from a specific project card, otherwise one general thread.
+  const chatId = projectContext ? `${visitorId}_${projectContext.id}` : visitorId;
 
   useEffect(() => {
     const id = getVisitorId();
@@ -45,16 +50,33 @@ export default function LiveChatWidget() {
   }, []);
 
   useEffect(() => {
-    if (!open || !visitorId || !nameSet) return;
+    const handler = (e) => {
+      setOpen(true);
+      if (e.detail?.name && !nameSet) {
+        setName(e.detail.name);
+      }
+      if (e.detail?.projectId) {
+        setProjectContext({ id: e.detail.projectId, name: e.detail.projectName || "" });
+      } else {
+        setProjectContext(null);
+      }
+    };
+    window.addEventListener("softtechnix-open-chat", handler);
+    return () => window.removeEventListener("softtechnix-open-chat", handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameSet]);
+
+  useEffect(() => {
+    if (!open || !chatId || !nameSet) return;
     const q = query(
-      collection(db, "chats", visitorId, "messages"),
+      collection(db, "chats", chatId, "messages"),
       orderBy("createdAt", "asc")
     );
     const unsub = onSnapshot(q, (snap) => {
       setMessages(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
     return () => unsub();
-  }, [open, visitorId, nameSet]);
+  }, [open, chatId, nameSet]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -62,13 +84,14 @@ export default function LiveChatWidget() {
 
   const startChat = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !visitorId) return;
+    if (!name.trim() || !chatId) return;
     localStorage.setItem("softtechnix-visitor-name", name.trim());
     setNameSet(true);
     await setDoc(
-      doc(db, "chats", visitorId),
+      doc(db, "chats", chatId),
       {
         name: name.trim(),
+        projectName: projectContext?.name || null,
         updatedAt: serverTimestamp(),
         lastMessage: "Started a conversation",
         unreadByAdmin: true,
@@ -79,18 +102,19 @@ export default function LiveChatWidget() {
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!text.trim() || !visitorId) return;
+    if (!text.trim() || !chatId) return;
     const body = text.trim();
     setText("");
-    await addDoc(collection(db, "chats", visitorId, "messages"), {
+    await addDoc(collection(db, "chats", chatId, "messages"), {
       sender: "visitor",
       text: body,
       createdAt: serverTimestamp(),
     });
     await setDoc(
-      doc(db, "chats", visitorId),
+      doc(db, "chats", chatId),
       {
         name,
+        projectName: projectContext?.name || null,
         updatedAt: serverTimestamp(),
         lastMessage: body,
         unreadByAdmin: true,
@@ -123,7 +147,7 @@ export default function LiveChatWidget() {
             className="fixed bottom-40 right-5 z-40 w-[90vw] max-w-sm h-[28rem] rounded-2xl border border-violet/20 bg-paper dark:bg-ink shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="bg-violet text-white px-4 py-3 font-semibold">
-              Chat with Softtechnix
+              {projectContext?.name ? `Chat — ${projectContext.name}` : "Chat with Softtechnix"}
             </div>
 
             {!nameSet ? (

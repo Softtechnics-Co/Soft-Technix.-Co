@@ -15,37 +15,97 @@ const SITE_URL = "https://www.softtechnix.com";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   title: {
-    default: "Soft-Technix — Software, Web, Mobile & Design Agency",
-    template: "%s",
+    default: "Soft-Technix — Software, Web, Mobile & Design Agency in Karachi",
+    template: "%s | Soft-Technix",
   },
   description:
-    "Softtechnix delivers web, mobile, backend and graphic design projects for local and international clients.",
+    "Softtechnix is a Karachi-based software agency delivering web development, mobile apps, and graphic design for local and international clients.",
+  keywords: [
+    "software house Karachi",
+    "web development Pakistan",
+    "mobile app development Karachi",
+    "Next.js development agency",
+    "graphic design Karachi",
+    "software agency Pakistan",
+  ],
+  robots: { index: true, follow: true },
+  alternates: { canonical: SITE_URL },
   openGraph: {
-    title: "Soft-Technix — Software, Web, Mobile & Design Agency",
+    title: "Soft-Technix — Software, Web, Mobile & Design Agency in Karachi",
     description:
-      "Softtechnix delivers web, mobile, backend and graphic design projects for local and international clients.",
+      "Karachi-based software agency delivering web, mobile, and design projects for local and international clients.",
     url: SITE_URL,
     siteName: "Soft-Technix",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     type: "website",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Soft-Technix — Software, Web, Mobile & Design Agency",
+    title: "Soft-Technix — Software, Web, Mobile & Design Agency in Karachi",
     description:
-      "Softtechnix delivers web, mobile, backend and graphic design projects for local and international clients.",
+      "Karachi-based software agency delivering web, mobile, and design projects for local and international clients.",
     images: ["/og-image.png"],
   },
 };
 
+// LocalBusiness schema — this is what powers "local SEO": Google can surface
+// this in local map packs / knowledge panels once the business is also
+// verified on Google Business Profile (see SETUP.md for that step).
 const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "ProfessionalService",
+  "@id": `${SITE_URL}/#organization`,
   name: "Soft-Technix",
   url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  image: `${SITE_URL}/og-image.png`,
   description:
     "Software, web, mobile and graphic design agency serving local and international clients.",
+  email: "softtechnics.co@gmail.com",
+  telephone: "+92-315-1133634",
+  priceRange: "PKR 7,600 - PKR 150,000",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Karachi",
+    addressRegion: "Sindh",
+    addressCountry: "PK",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 24.8607,
+    longitude: 67.0011,
+  },
+  areaServed: [
+    { "@type": "City", name: "Karachi" },
+    { "@type": "Country", name: "Pakistan" },
+    { "@type": "Place", name: "Worldwide (remote)" },
+  ],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "10:00",
+      closes: "19:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday"],
+      opens: "11:00",
+      closes: "17:00",
+    },
+  ],
   sameAs: [
     "https://www.facebook.com/profile.php?id=61553570960175",
     "https://www.instagram.com/softtechnics.co/",

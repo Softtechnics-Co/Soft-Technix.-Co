@@ -115,6 +115,27 @@ The in-app browser notification for new chat messages only works while
 full setup steps in its comments. This is a separate deployment from the
 Next.js app (`firebase deploy --only functions`).
 
+## 13. Phone Number Verification (real SMS — needs Blaze plan)
+
+Signup now sends a real SMS code to verify the client's phone number, using
+Firebase Phone Authentication.
+
+**Important: this needs the Blaze (pay-as-you-go) Firebase plan**, unlike
+everything else in this project. Phone Auth SMS isn't available on the free
+Spark plan. Cost is small per SMS (check current pricing for Pakistan on
+firebase.google.com/pricing), and Firebase gives a free monthly quota on
+Blaze before charges kick in.
+
+Setup:
+1. Firebase Console → upgrade to the **Blaze** plan (Settings → Usage and billing)
+2. **Authentication** → **Sign-in method** → enable **Phone**
+3. That's it — the code in `components/ClientPortal.js` handles the rest
+   (invisible reCAPTCHA + SMS code entry)
+
+If you don't want to enable billing right now, phone stays optional: leaving
+the phone field blank during signup skips this step entirely, and existing
+users can also tap "Skip for now" on the verification prompt.
+
 ## What still needs a developer/backend (not included)
 
 - **JazzCash / Easypaisa** integration needs a merchant account and signed

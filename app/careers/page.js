@@ -1,27 +1,13 @@
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
-import MotionCard from "@/components/MotionCard";
-import { FiArrowRight } from "react-icons/fi";
+import CareersRoles from "@/components/CareersRoles";
 
-export const metadata = { title: "Careers — Soft-Technix" };
-
-const roles = [
-  {
-    title: "Frontend Developer (React / Next.js)",
-    type: "Full-time / Remote",
-    desc: "Build client-facing web apps with React, Next.js and Tailwind CSS.",
-  },
-  {
-    title: "Flutter Developer",
-    type: "Full-time / Remote",
-    desc: "Build and ship cross-platform mobile apps for our clients.",
-  },
-  {
-    title: "Graphic Designer",
-    type: "Part-time / Remote",
-    desc: "Design logos, social media creative, and UI mockups in Figma.",
-  },
-];
+export const metadata = {
+  title: "Careers — Join Our Team",
+  description:
+    "Explore open roles at Soft-Technix, a remote-friendly software agency in Karachi hiring developers and designers.",
+  keywords: ["software developer jobs Karachi", "remote developer jobs Pakistan"],
+};
 
 export default function CareersPage() {
   return (
@@ -37,27 +23,7 @@ export default function CareersPage() {
           If one of these sounds like you, send your resume our way.
         </p>
       </Reveal>
-      <div className="grid gap-5 max-w-2xl mx-auto">
-        {roles.map((role, i) => (
-          <Reveal key={role.title} delay={i * 100}>
-            <MotionCard className="border border-violet/15 rounded-2xl p-6 bg-white/50 dark:bg-white/5 flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-display font-semibold text-lg">{role.title}</h3>
-                <p className="text-xs text-violet font-medium mb-2">{role.type}</p>
-                <p className="text-sm opacity-75">{role.desc}</p>
-              </div>
-              <a
-                href={`mailto:softtechnics.co@gmail.com?subject=${encodeURIComponent(
-                  "Application: " + role.title
-                )}`}
-                className="inline-flex items-center gap-1 text-sm font-medium text-violet shrink-0 hover:underline"
-              >
-                Apply <FiArrowRight />
-              </a>
-            </MotionCard>
-          </Reveal>
-        ))}
-      </div>
+      <CareersRoles />
       <p className="text-center text-sm opacity-60 mt-10">
         Don't see a fit but think you'd be a good addition?{" "}
         <a href="mailto:softtechnics.co@gmail.com" className="text-violet hover:underline">

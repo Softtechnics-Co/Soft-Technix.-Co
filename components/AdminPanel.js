@@ -6,6 +6,7 @@ import {
   collection,
   addDoc,
   deleteDoc,
+  updateDoc,
   doc,
   onSnapshot,
   orderBy,
@@ -27,6 +28,10 @@ import AdminTeamPanel from "./AdminTeamPanel";
 import AdminCaseStudyPanel from "./AdminCaseStudyPanel";
 import AdminPricingPanel from "./AdminPricingPanel";
 import AdminClientsPanel from "./AdminClientsPanel";
+import AdminStatsPanel from "./AdminStatsPanel";
+import AdminCareersPanel from "./AdminCareersPanel";
+import AdminLegalPanel from "./AdminLegalPanel";
+import AdminQuoteRequestsPanel from "./AdminQuoteRequestsPanel";
 
 // Real Firebase Authentication (email/password). Create the admin account once
 // in Firebase Console → Authentication → Sign-in method → Email/Password → Add user.
@@ -68,7 +73,16 @@ export default function AdminPanel() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err) {
-      setError("Invalid email or password");
+      console.error(err);
+      if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+        setError("No admin account exists with that email yet — create one in Firebase Console → Authentication → Users → Add user.");
+      } else if (err.code === "auth/wrong-password") {
+        setError("Wrong password.");
+      } else if (err.code === "auth/operation-not-allowed") {
+        setError("Email/Password sign-in isn't enabled yet in Firebase Console (Authentication → Sign-in method).");
+      } else {
+        setError(`Login failed: ${err.code || err.message}`);
+      }
     }
     setLoggingIn(false);
   };
@@ -79,13 +93,17 @@ export default function AdminPanel() {
     e.preventDefault();
     if (!form.name || !form.quote) return;
     setSaving(true);
-    await addDoc(collection(db, "testimonials"), { ...form, createdAt: new Date() });
+    await addDoc(collection(db, "testimonials"), { ...form, approved: true, createdAt: new Date() });
     setForm({ name: "", role: "", quote: "", rating: 5 });
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
     await deleteDoc(doc(db, "testimonials", id));
+  };
+
+  const handleApprove = async (id) => {
+    await updateDoc(doc(db, "testimonials", id), { approved: true });
   };
 
   if (!authChecked) {
@@ -233,6 +251,38 @@ export default function AdminPanel() {
         >
           Clients
         </button>
+        <button
+          onClick={() => setTab("stats")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "stats" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Site Stats
+        </button>
+        <button
+          onClick={() => setTab("careers")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "careers" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Careers
+        </button>
+        <button
+          onClick={() => setTab("legal")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "legal" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Legal
+        </button>
+        <button
+          onClick={() => setTab("quoterequests")}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "quoterequests" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Quote Requests
+        </button>
       </div>
 
       {tab === "chat" && <AdminChatPanel />}
@@ -245,6 +295,10 @@ export default function AdminPanel() {
       {tab === "casestudies" && <AdminCaseStudyPanel />}
       {tab === "pricing" && <AdminPricingPanel />}
       {tab === "clients" && <AdminClientsPanel />}
+      {tab === "stats" && <AdminStatsPanel />}
+      {tab === "careers" && <AdminCareersPanel />}
+      {tab === "legal" && <AdminLegalPanel />}
+      {tab === "quoterequests" && <AdminQuoteRequestsPanel />}
 
       {tab === "testimonials" && (
         <>
@@ -302,18 +356,33 @@ export default function AdminPanel() {
             className="flex items-start justify-between gap-4 border border-violet/15 rounded-xl p-4"
           >
             <div>
+              {t.approved === false && (
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-amber-600 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mb-2">
+                  Pending review — submitted by client
+                </span>
+              )}
               <p className="text-sm opacity-85">&ldquo;{t.quote}&rdquo;</p>
               <p className="text-xs font-semibold mt-2">
                 {t.name} {t.role && `— ${t.role}`}
               </p>
             </div>
-            <button
-              onClick={() => handleDelete(t.id)}
-              aria-label="Delete"
-              className="text-red-500 hover:text-red-600 shrink-0"
-            >
-              <FiTrash2 />
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              {t.approved === false && (
+                <button
+                  onClick={() => handleApprove(t.id)}
+                  className="text-green-600 hover:text-green-700 text-xs font-semibold"
+                >
+                  Approve
+                </button>
+              )}
+              <button
+                onClick={() => handleDelete(t.id)}
+                aria-label="Delete"
+                className="text-red-500 hover:text-red-600"
+              >
+                <FiTrash2 />
+              </button>
+            </div>
           </div>
         ))}
         {testimonials.length === 0 && (

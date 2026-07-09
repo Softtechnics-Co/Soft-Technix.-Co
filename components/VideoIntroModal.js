@@ -4,14 +4,11 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiPlay, FiX } from "react-icons/fi";
 import { useLanguage } from "./LanguageProvider";
-
-// Replace with a real YouTube video ID once you have an intro/demo reel.
-const YOUTUBE_ID = "REPLACE_WITH_YOUTUBE_ID";
+import IntroAnimation from "./IntroAnimation";
 
 export default function VideoIntroModal() {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
-  const hasVideo = YOUTUBE_ID !== "REPLACE_WITH_YOUTUBE_ID";
 
   return (
     <>
@@ -36,28 +33,16 @@ export default function VideoIntroModal() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl aspect-video bg-black rounded-xl overflow-hidden"
+              className="relative w-full max-w-2xl aspect-video rounded-xl overflow-hidden shadow-2xl"
             >
               <button
                 onClick={() => setOpen(false)}
-                aria-label="Close video"
-                className="absolute top-3 right-3 z-10 text-white bg-black/50 rounded-full p-1.5"
+                aria-label="Close"
+                className="absolute top-3 right-3 z-20 text-white bg-black/50 rounded-full p-1.5"
               >
                 <FiX />
               </button>
-              {hasVideo ? (
-                <iframe
-                  className="w-full h-full"
-                  src={`https://www.youtube.com/embed/${YOUTUBE_ID}?autoplay=1`}
-                  title="Softtechnix intro"
-                  allow="autoplay; encrypted-media"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-center text-white/70 text-sm px-6">
-                  Add your intro video: set YOUTUBE_ID in components/VideoIntroModal.js
-                </div>
-              )}
+              <IntroAnimation onClose={() => setOpen(false)} />
             </motion.div>
           </motion.div>
         )}

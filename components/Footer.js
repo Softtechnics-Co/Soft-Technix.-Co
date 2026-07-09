@@ -2,6 +2,7 @@ import { BsGithub, BsFacebook } from "react-icons/bs";
 import { AiFillInstagram } from "react-icons/ai";
 import { FiMail, FiPhone } from "react-icons/fi";
 import Link from "next/link";
+import Image from "next/image";
 import Newsletter from "./Newsletter";
 
 const SOCIALS = [
@@ -39,7 +40,10 @@ export default function Footer() {
     <footer className="border-t border-violet/10 bg-ink-soft/5">
       <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 px-4 py-12">
         <div>
-          <p className="font-display text-xl font-bold mb-3">Soft-Technix</p>
+          <div className="flex items-center gap-2 mb-3">
+            <Image src="/logo.png" alt="Soft-Technix logo" width={24} height={33} className="h-7 w-auto" />
+            <p className="font-display text-xl font-bold">Soft-Technix</p>
+          </div>
           <p className="text-sm opacity-70 leading-relaxed max-w-xs mb-3">
             Software, web, mobile and design projects for local and international clients.
           </p>

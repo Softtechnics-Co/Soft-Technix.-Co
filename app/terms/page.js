@@ -1,11 +1,10 @@
-import Reveal from "@/components/Reveal";
+import LegalContent from "@/components/LegalContent";
 
 export const metadata = { title: "Terms of Service — Soft-Technix" };
 
 export default function TermsPage() {
   return (
-    <Reveal className="px-4 pt-10 pb-20 max-w-2xl mx-auto prose-sm">
-      <h1 className="font-display text-3xl font-bold mb-6">Terms of Service</h1>
+    <LegalContent docId="termsContent" title="Terms of Service">
       <div className="space-y-5 text-sm leading-relaxed opacity-85">
         <p>Last updated: {new Date().getFullYear()}</p>
 
@@ -71,6 +70,6 @@ export default function TermsPage() {
           review it before relying on it for real client contracts.
         </p>
       </div>
-    </Reveal>
+    </LegalContent>
   );
 }

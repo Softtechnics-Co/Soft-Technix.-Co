@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
+import { trackEvent } from "@/lib/tracking";
 import Reveal from "./Reveal";
 
 const initialState = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -61,6 +62,7 @@ export default function ContactForm() {
       }
 
       setSuccessMessage("Form submitted successfully!");
+      trackEvent("Lead", "generate_lead", { content_name: "Contact Form" });
       setFormData(initialState);
       setTimeout(() => setSuccessMessage(""), 5000);
     } catch (error) {

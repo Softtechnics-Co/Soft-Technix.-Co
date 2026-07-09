@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
+import { trackEvent } from "@/lib/tracking";
 import Reveal from "./Reveal";
 
 const initialState = {
@@ -16,6 +18,9 @@ const initialState = {
 };
 
 export default function QuoteForm() {
+  const searchParams = useSearchParams();
+  const referralCode = searchParams.get("ref") || null;
+
   const [formData, setFormData] = useState(initialState);
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -41,9 +46,11 @@ export default function QuoteForm() {
     try {
       await addDoc(collection(db, "quoteRequests"), {
         ...formData,
+        referredBy: referralCode,
         createdAt: new Date(),
       });
       setSuccessMessage("Quote request received! We'll get back to you shortly.");
+      trackEvent("Lead", "generate_lead", { content_name: "Quote Request" });
       setFormData(initialState);
       setTimeout(() => setSuccessMessage(""), 5000);
     } catch (error) {
@@ -60,6 +67,11 @@ export default function QuoteForm() {
       <p className="opacity-70 text-center max-w-md mb-8">
         Tell us about your project and we'll get back with a scoped estimate within 24 hours.
       </p>
+      {referralCode && (
+        <p className="text-xs text-violet bg-violet/10 px-4 py-2 rounded-full mb-6">
+          Referred by code: {referralCode}
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-5">
         <div>
           <input
@@ -104,6 +116,9 @@ export default function QuoteForm() {
             <option>Mobile Application</option>
             <option>Software Development</option>
             <option>Logo & Figma Design</option>
+            <option>Social Media Ad Campaign</option>
+            <option>Custom Coding Website</option>
+            <option>WordPress / Shopify Plugin</option>
             <option>Other</option>
           </select>
           <input

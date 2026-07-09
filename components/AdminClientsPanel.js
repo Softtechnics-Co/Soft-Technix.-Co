@@ -12,12 +12,15 @@ import {
   query,
 } from "firebase/firestore";
 import { FiTrash2 } from "react-icons/fi";
+import ProjectFiles from "./ProjectFiles";
 
 const emptyForm = {
   clientEmail: "",
   projectName: "",
   status: "In Progress",
   progress: 50,
+  budget: "",
+  paidAmount: "",
   notes: "",
 };
 
@@ -43,6 +46,8 @@ export default function AdminClientsPanel() {
     await addDoc(collection(db, "clientProjects"), {
       ...form,
       progress: Number(form.progress),
+      budget: Number(form.budget) || 0,
+      paidAmount: Number(form.paidAmount) || 0,
       updatedAt: new Date(),
     });
     setForm(emptyForm);
@@ -92,6 +97,24 @@ export default function AdminClientsPanel() {
             className="px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
           />
         </div>
+        <div className="grid grid-cols-2 gap-4">
+          <input
+            type="number"
+            min="0"
+            value={form.budget}
+            onChange={(e) => setForm({ ...form, budget: e.target.value })}
+            placeholder="Total budget (PKR)"
+            className="px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+          />
+          <input
+            type="number"
+            min="0"
+            value={form.paidAmount}
+            onChange={(e) => setForm({ ...form, paidAmount: e.target.value })}
+            placeholder="Amount received so far (PKR)"
+            className="px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+          />
+        </div>
         <textarea
           value={form.notes}
           onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -111,15 +134,23 @@ export default function AdminClientsPanel() {
       <h2 className="font-semibold mb-4">Client Projects — {entries.length}</h2>
       <div className="space-y-3">
         {entries.map((e) => (
-          <div key={e.id} className="flex items-start justify-between gap-4 border border-violet/15 rounded-xl p-4">
-            <div>
-              <p className="font-semibold text-sm">{e.projectName}</p>
-              <p className="text-xs opacity-60">{e.clientEmail}</p>
-              <p className="text-xs text-violet mt-1">{e.status} — {e.progress}%</p>
+          <div key={e.id} className="border border-violet/15 rounded-xl p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-semibold text-sm">{e.projectName}</p>
+                <p className="text-xs opacity-60">{e.clientEmail}</p>
+                <p className="text-xs text-violet mt-1">{e.status} — {e.progress}%</p>
+                {e.budget > 0 && (
+                  <p className="text-xs opacity-60 mt-0.5">
+                    Rs. {Number(e.paidAmount || 0).toLocaleString()} / {Number(e.budget).toLocaleString()} received
+                  </p>
+                )}
+              </div>
+              <button onClick={() => handleDelete(e.id)} className="text-red-500 hover:text-red-600 shrink-0">
+                <FiTrash2 />
+              </button>
             </div>
-            <button onClick={() => handleDelete(e.id)} className="text-red-500 hover:text-red-600 shrink-0">
-              <FiTrash2 />
-            </button>
+            <ProjectFiles projectId={e.id} uploaderRole="admin" canDelete={true} />
           </div>
         ))}
         {entries.length === 0 && <p className="text-sm opacity-60">No client projects added yet.</p>}

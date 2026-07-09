@@ -87,6 +87,29 @@ export default function PricingCards() {
           </Reveal>
         ))}
       </div>
+
+      <div className="text-center mt-12 max-w-md mx-auto">
+        <p className="text-sm opacity-70">
+          Need a custom marketing package not listed here?
+        </p>
+        <div className="flex items-center justify-center gap-4 mt-3">
+          <a
+            href="https://wa.me/923151133634"
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm font-medium text-violet hover:underline"
+          >
+            WhatsApp us
+          </a>
+          <span className="opacity-30">|</span>
+          <a
+            href="mailto:softtechnics.co@gmail.com"
+            className="text-sm font-medium text-violet hover:underline"
+          >
+            Email us
+          </a>
+        </div>
+      </div>
     </>
   );
 }

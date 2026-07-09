@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import PortfolioFilter from "@/components/PortfolioFilter";
 import AboutProjectsHeading from "@/components/AboutProjectsHeading";
 
-export const metadata = { title: "About — Soft-Technix" };
+export const metadata = {
+  title: "About Us",
+  description:
+    "Learn about Soft-Technix, a Karachi-based software agency building web, mobile, and design projects for local and international clients.",
+  keywords: ["about softtechnix", "software agency Karachi", "web development team Pakistan"],
+};
 
 export default function AboutPage() {
   return (

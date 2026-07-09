@@ -40,6 +40,11 @@ export default function CaseStudiesPage() {
             <CaseStudyCard study={study} />
           </Reveal>
         ))}
+        {caseStudies.length === 0 && (
+          <p className="col-span-2 text-center opacity-60 text-sm">
+            No case studies published yet — check back soon.
+          </p>
+        )}
       </div>
     </div>
   );

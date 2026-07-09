@@ -21,13 +21,39 @@ export default function AdminQuotePanel() {
 
   const total = items.reduce((sum, it) => sum + Number(it.qty || 0) * Number(it.price || 0), 0);
 
+  const loadImageAsBase64 = (url) =>
+    new Promise((resolve, reject) => {
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        resolve({ dataUrl: canvas.toDataURL("image/png"), width: img.width, height: img.height });
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+
   const generatePdf = async () => {
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
 
-    doc.setFontSize(20);
-    doc.setTextColor(173, 80, 235);
-    doc.text("Soft-Technix", 14, 20);
+    try {
+      const logo = await loadImageAsBase64("/logo.png");
+      const logoH = 16;
+      const logoW = (logo.width / logo.height) * logoH;
+      doc.addImage(logo.dataUrl, "PNG", 14, 8, logoW, logoH);
+      doc.setFontSize(20);
+      doc.setTextColor(173, 80, 235);
+      doc.text("Soft-Technix", 14 + logoW + 4, 20);
+    } catch {
+      doc.setFontSize(20);
+      doc.setTextColor(173, 80, 235);
+      doc.text("Soft-Technix", 14, 20);
+    }
 
     doc.setFontSize(11);
     doc.setTextColor(80, 80, 80);

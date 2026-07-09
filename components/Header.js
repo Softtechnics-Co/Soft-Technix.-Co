@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   AiOutlineHome,
@@ -46,9 +47,12 @@ export default function Header() {
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-6 px-6 lg:px-10 py-4">
         <Link
           href="/"
-          className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 shrink-0"
         >
-          Soft-Technix
+          <Image src="/logo.png" alt="Soft-Technix logo" width={30} height={41} className="h-8 w-auto" priority />
+          <span className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight whitespace-nowrap">
+            Soft-Technix
+          </span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-4 xl:gap-6 flex-1 justify-center min-w-0 overflow-hidden">

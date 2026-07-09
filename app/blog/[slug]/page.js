@@ -8,9 +8,11 @@ import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 import { notFound, useParams } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function BlogPostPage() {
   const params = useParams();
+  const { lang, t } = useLanguage();
   const [post, setPost] = useState(() =>
     staticPosts.find((p) => p.slug === params.slug) || null
   );
@@ -32,13 +34,17 @@ export default function BlogPostPage() {
   if (checked && !post) notFound();
   if (!post) return <div className="min-h-[40vh]" />;
 
+  const title = lang === "ur" && post.title_ur ? post.title_ur : post.title;
+  const content = lang === "ur" && post.content_ur ? post.content_ur : post.content;
+  const isTranslated = lang === "ur" && post.content_ur;
+
   return (
     <div className="px-4 pt-10 pb-20 max-w-2xl mx-auto">
       <Link
         href="/blog"
         className="inline-flex items-center gap-1 text-sm text-violet mb-8 hover:underline"
       >
-        <FiArrowLeft /> Back to blog
+        <FiArrowLeft /> {t("blog_back")}
       </Link>
       <Reveal>
         <p className="font-mono text-xs tracking-wider uppercase text-violet mb-3">
@@ -48,9 +54,14 @@ export default function BlogPostPage() {
             day: "numeric",
           })}
         </p>
-        <h1 className="font-display text-3xl lg:text-4xl font-bold mb-6">{post.title}</h1>
+        <h1 className="font-display text-3xl lg:text-4xl font-bold mb-6">{title}</h1>
+        {lang === "ur" && !isTranslated && (
+          <p className="text-xs opacity-50 mb-4 border border-violet/20 rounded-lg px-3 py-2 inline-block">
+            This post isn't translated yet — showing the English version.
+          </p>
+        )}
         <div className="space-y-4 leading-relaxed opacity-90 whitespace-pre-line">
-          {post.content}
+          {content}
         </div>
       </Reveal>
     </div>

@@ -2,7 +2,12 @@ import { Suspense } from "react";
 import PortfolioFilter from "@/components/PortfolioFilter";
 import PortfolioHeading from "@/components/PortfolioHeading";
 
-export const metadata = { title: "Portfolio — Soft-Technix" };
+export const metadata = {
+  title: "Portfolio — Our Web, Mobile & Design Projects",
+  description:
+    "Explore Soft-Technix's portfolio of websites, e-commerce stores, mobile apps, and design work built for clients in Pakistan and abroad.",
+  keywords: ["software agency portfolio", "web development projects Karachi", "Pakistani software house portfolio"],
+};
 
 export default function PortfolioPage() {
   return (

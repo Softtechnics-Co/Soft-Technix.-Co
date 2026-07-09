@@ -11,7 +11,7 @@ service cloud.firestore {
     // signed-up client could edit or delete other clients' project data.
     function isAdmin() {
       return request.auth != null &&
-        request.auth.token.email in ["REPLACE_WITH_YOUR_ADMIN_EMAIL@example.com"];
+        request.auth.token.email in ["softtechnics.co@gmail.com"];
     }
 
     // Anyone can submit a contact form message, but only a signed-in admin can read/manage them.
@@ -26,10 +26,20 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    match /quoteRequests/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Testimonials: public can read (shown on homepage), only admin can write.
     match /testimonials/{id} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      // Admin can create/edit/delete freely. A signed-in client (from the
+      // portal) can also submit one, but only as "pending" (approved: false)
+      // — they can't publish it themselves or edit/delete existing ones.
+      allow create: if isAdmin() ||
+        (request.auth != null && request.resource.data.approved == false);
+      allow update, delete: if isAdmin();
     }
 
     // Blog posts: public can read, only admin can write.
@@ -62,12 +72,47 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /careers/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Site-wide settings (e.g. homepage stats numbers): public can read,
+    // only admin can write.
+    match /settings/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     // Client portal: a logged-in client can only read project entries matching
     // their own email. Only the real admin can create/update/delete entries.
     match /clientProjects/{id} {
       allow read: if request.auth != null &&
         request.auth.token.email == resource.data.clientEmail;
       allow create, update, delete: if isAdmin();
+
+      // Files attached to this project: the matching client (by email) or
+      // admin can read/upload; only admin can delete.
+      match /files/{fileId} {
+        allow read, create: if isAdmin() || (
+          request.auth != null &&
+          get(/databases/$(database)/documents/clientProjects/$(id)).data.clientEmail == request.auth.token.email
+        );
+        allow delete: if isAdmin();
+      }
+    }
+
+    // OTP signup flow: used BEFORE the user has an account, so this must be
+    // open (no request.auth exists yet). Low-stakes by design — just gates
+    // account creation, not real money or sensitive data.
+    match /signupOtps/{email} {
+      allow read, write: if true;
+    }
+
+    // Client profile (phone number etc.), created right after OTP verification.
+    // Only the account owner (matched by their own uid) can read/write it.
+    match /clientProfiles/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
     // Live chat: a visitor can create/read/update their own chat document and
