@@ -98,11 +98,11 @@ function Lightfall() {
 /* ---------- accent: curved loop, a thin rotating text ring under the logo ---------- */
 function CurvedLoop() {
   return (
-    <svg viewBox="0 0 240 60" className="h-12 w-60 overflow-visible">
+    <svg viewBox="0 0 320 80" className="h-16 w-80 overflow-visible">
       <defs>
-        <path id="curve" d="M -10 34 Q 120 4 250 34" fill="none" />
+        <path id="curve" d="M -10 44 Q 160 4 330 44" fill="none" />
       </defs>
-      <text fill="#c4b5fd" fontSize="8" letterSpacing="3" opacity="0.7">
+      <text fill="#c4b5fd" fontSize="13" letterSpacing="3" opacity="0.7">
         <textPath href="#curve" startOffset="0%">
           REVOLUTION IS HERE &#8226; REVOLUTION IS HERE &#8226;
           <animate
@@ -206,9 +206,9 @@ export default function SplashScreen() {
 
             <motion.span
               initial={{ opacity: 0, letterSpacing: "0.5em" }}
-              animate={{ opacity: 1, letterSpacing: "0.15em" }}
+              animate={{ opacity: 1, letterSpacing: "0.12em" }}
               transition={{ delay: 0.5, duration: 0.35, ease: "easeOut" }}
-              className="mt-4 font-display text-white font-semibold uppercase text-sm"
+              className="mt-4 font-display text-white font-semibold uppercase text-2xl md:text-3xl"
             >
               Soft-Technix
             </motion.span>
@@ -217,7 +217,7 @@ export default function SplashScreen() {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.9, duration: 0.4 }}
-              className="-mt-1"
+              className="mt-0"
             >
               <CurvedLoop />
             </motion.div>
