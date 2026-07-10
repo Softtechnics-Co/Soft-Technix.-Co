@@ -18,10 +18,13 @@ import {
   deleteObject,
 } from "firebase/storage";
 import { FiUpload, FiFile, FiTrash2, FiDownload } from "react-icons/fi";
+import { sendClientNotification } from "@/lib/notify";
 
 // uploaderRole: "client" or "admin" — just tags who added the file.
 // canDelete: whether this viewer is allowed to delete files.
-export default function ProjectFiles({ projectId, uploaderRole, canDelete = false }) {
+// clientEmail: optional — when set and uploaderRole is "admin", the client
+// gets an email when a new file is uploaded.
+export default function ProjectFiles({ projectId, uploaderRole, canDelete = false, clientEmail }) {
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
 
@@ -57,6 +60,15 @@ export default function ProjectFiles({ projectId, uploaderRole, canDelete = fals
         uploadedBy: uploaderRole,
         createdAt: new Date(),
       });
+
+      if (uploaderRole === "admin" && clientEmail) {
+        sendClientNotification(
+          clientEmail,
+          clientEmail.split("@")[0],
+          "New file added to your project",
+          `Softtechnix added a new file (${file.name}) to your project. Log in at softtechnix.com/portal to view and download it.`
+        );
+      }
     } catch (err) {
       console.error(err);
       alert("Upload failed. Try again.");

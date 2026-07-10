@@ -41,7 +41,7 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 px-4 py-12">
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Image src="/logo.png" alt="Soft-Technix logo" width={24} height={33} className="h-7 w-auto" />
+            <Image src="/logo.svg" alt="Soft-Technix logo" width={24} height={33} className="h-7 w-auto" />
             <p className="font-display text-xl font-bold">Soft-Technix</p>
           </div>
           <p className="text-sm opacity-70 leading-relaxed max-w-xs mb-3">

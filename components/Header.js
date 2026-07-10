@@ -49,7 +49,7 @@ export default function Header() {
           href="/"
           className="flex items-center gap-2 shrink-0"
         >
-          <Image src="/logo.png" alt="Soft-Technix logo" width={30} height={41} className="h-8 w-auto" priority />
+          <Image src="/logo.svg" alt="Soft-Technix logo" width={30} height={41} className="h-8 w-auto" priority />
           <span className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent uppercase tracking-tight whitespace-nowrap">
             Soft-Technix
           </span>

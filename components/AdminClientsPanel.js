@@ -5,14 +5,16 @@ import { db } from "@/lib/firebase";
 import {
   collection,
   addDoc,
+  updateDoc,
   deleteDoc,
   doc,
   onSnapshot,
   orderBy,
   query,
 } from "firebase/firestore";
-import { FiTrash2 } from "react-icons/fi";
+import { FiTrash2, FiEdit2, FiX } from "react-icons/fi";
 import ProjectFiles from "./ProjectFiles";
+import { sendClientNotification } from "@/lib/notify";
 
 const emptyForm = {
   clientEmail: "",
@@ -30,6 +32,7 @@ export default function AdminClientsPanel() {
   const [entries, setEntries] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   useEffect(() => {
     const q = query(collection(db, "clientProjects"), orderBy("updatedAt", "desc"));
@@ -39,29 +42,84 @@ export default function AdminClientsPanel() {
     return () => unsub();
   }, []);
 
-  const handleAdd = async (e) => {
+  const handleEditClick = (entry) => {
+    setEditingId(entry.id);
+    setForm({
+      clientEmail: entry.clientEmail || "",
+      projectName: entry.projectName || "",
+      status: entry.status || "In Progress",
+      progress: entry.progress ?? 50,
+      budget: entry.budget || "",
+      paidAmount: entry.paidAmount || "",
+      notes: entry.notes || "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!form.clientEmail || !form.projectName) return;
     setSaving(true);
-    await addDoc(collection(db, "clientProjects"), {
+
+    const payload = {
       ...form,
       progress: Number(form.progress),
       budget: Number(form.budget) || 0,
       paidAmount: Number(form.paidAmount) || 0,
       updatedAt: new Date(),
-    });
+    };
+
+    if (editingId) {
+      const previous = entries.find((en) => en.id === editingId);
+      await updateDoc(doc(db, "clientProjects", editingId), payload);
+
+      // Notify the client only when something meaningful actually changed.
+      const statusChanged = previous?.status !== payload.status;
+      const progressChanged = previous?.progress !== payload.progress;
+      if (statusChanged || progressChanged) {
+        sendClientNotification(
+          payload.clientEmail,
+          payload.clientEmail.split("@")[0],
+          `Update on "${payload.projectName}"`,
+          `Your project status is now "${payload.status}" (${payload.progress}% complete). Log in at softtechnix.com/portal to see details.`
+        );
+      }
+      setEditingId(null);
+    } else {
+      await addDoc(collection(db, "clientProjects"), payload);
+    }
+
     setForm(emptyForm);
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
+    if (editingId === id) handleCancelEdit();
     await deleteDoc(doc(db, "clientProjects", id));
   };
 
   return (
     <div>
-      <form onSubmit={handleAdd} className="space-y-4 mb-12 border border-violet/15 rounded-2xl p-6">
-        <h2 className="font-semibold mb-2">Add / Update Client Project</h2>
+      <form onSubmit={handleSave} className="space-y-4 mb-12 border border-violet/15 rounded-2xl p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">
+            {editingId ? "Update Client Project" : "Add Client Project"}
+          </h2>
+          {editingId && (
+            <button
+              type="button"
+              onClick={handleCancelEdit}
+              className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600"
+            >
+              <FiX size={12} /> Cancel edit
+            </button>
+          )}
+        </div>
         <input
           type="email"
           value={form.clientEmail}
@@ -127,14 +185,24 @@ export default function AdminClientsPanel() {
           disabled={saving}
           className="bg-violet text-white px-5 py-2.5 rounded-full font-semibold hover:bg-violet-dark transition-colors disabled:opacity-60"
         >
-          {saving ? "Saving..." : "Save Entry"}
+          {saving ? "Saving..." : editingId ? "Update Entry" : "Save Entry"}
         </button>
+        {editingId && (
+          <p className="text-xs opacity-50">
+            Client gets an email if status or progress changes (once EmailJS is configured).
+          </p>
+        )}
       </form>
 
       <h2 className="font-semibold mb-4">Client Projects — {entries.length}</h2>
       <div className="space-y-3">
         {entries.map((e) => (
-          <div key={e.id} className="border border-violet/15 rounded-xl p-4">
+          <div
+            key={e.id}
+            className={`border rounded-xl p-4 ${
+              editingId === e.id ? "border-violet" : "border-violet/15"
+            }`}
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-semibold text-sm">{e.projectName}</p>
@@ -146,11 +214,16 @@ export default function AdminClientsPanel() {
                   </p>
                 )}
               </div>
-              <button onClick={() => handleDelete(e.id)} className="text-red-500 hover:text-red-600 shrink-0">
-                <FiTrash2 />
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button onClick={() => handleEditClick(e)} aria-label="Edit" className="text-violet hover:opacity-70">
+                  <FiEdit2 size={15} />
+                </button>
+                <button onClick={() => handleDelete(e.id)} aria-label="Delete" className="text-red-500 hover:text-red-600">
+                  <FiTrash2 size={15} />
+                </button>
+              </div>
             </div>
-            <ProjectFiles projectId={e.id} uploaderRole="admin" canDelete={true} />
+            <ProjectFiles projectId={e.id} uploaderRole="admin" canDelete={true} clientEmail={e.clientEmail} />
           </div>
         ))}
         {entries.length === 0 && <p className="text-sm opacity-60">No client projects added yet.</p>}

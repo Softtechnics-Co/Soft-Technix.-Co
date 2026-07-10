@@ -15,6 +15,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { FiSend, FiUser, FiTrash2 } from "react-icons/fi";
+import { sendClientNotification } from "@/lib/notify";
 
 export default function AdminChatPanel() {
   const [sessions, setSessions] = useState([]);
@@ -104,6 +105,18 @@ export default function AdminChatPanel() {
       { updatedAt: serverTimestamp(), lastMessage: body, unreadByAdmin: false },
       { merge: true }
     );
+
+    // If this chat came from the client portal, its "name" field is the
+    // client's email — email them so they know a reply is waiting.
+    const chatName = activeSession?.name || "";
+    if (chatName.includes("@")) {
+      sendClientNotification(
+        chatName,
+        chatName.split("@")[0],
+        "New reply from Softtechnix",
+        `We replied to your chat: "${body}". Log in at softtechnix.com/portal to continue the conversation.`
+      );
+    }
   };
 
   const activeSession = sessions.find((s) => s.id === activeId);

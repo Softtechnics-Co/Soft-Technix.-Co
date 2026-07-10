@@ -8,6 +8,7 @@ import ThreeBackground from "@/components/ThreeBackground";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import LiveChatWidget from "@/components/LiveChatWidget";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import SplashScreen from "@/components/SplashScreen";
 import Analytics from "@/components/Analytics";
 import MetaPixel from "@/components/MetaPixel";
 
@@ -141,6 +142,7 @@ export default function RootLayout({ children }) {
           <WhatsAppButton />
           <LiveChatWidget />
           <ExitIntentPopup />
+          <SplashScreen />
           </LanguageProvider>
           </CurrencyProvider>
         </ThemeProvider>

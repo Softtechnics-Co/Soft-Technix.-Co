@@ -35,6 +35,7 @@ import {
 import emailjs from "@emailjs/browser";
 import Reveal from "./Reveal";
 import ProjectFiles from "./ProjectFiles";
+import { sendClientNotification } from "@/lib/notify";
 
 /**
  * FREE OTP SETUP (no Firebase Blaze plan / Cloud Functions needed):
@@ -277,6 +278,13 @@ export default function ClientPortal() {
       }
 
       await deleteDoc(otpRef);
+
+      sendClientNotification(
+        email,
+        email.split("@")[0],
+        "Welcome to Softtechnix",
+        "Your account is ready. Log in anytime at softtechnix.com/portal to check your project status, chat with us, and download files."
+      );
 
       if (otpData.phone) {
         // Kick off real SMS verification for the phone number they gave.
@@ -605,6 +613,12 @@ export default function ClientPortal() {
       });
       setTestimonialSent(true);
       setTestimonialForm({ role: "", quote: "", rating: 5 });
+      sendClientNotification(
+        user.email,
+        user.email.split("@")[0],
+        "Thanks for your testimonial",
+        "We received your testimonial and it's being reviewed by our team — it'll appear on the site once approved. Thank you for taking the time!"
+      );
     } catch (err) {
       console.error(err);
     }
