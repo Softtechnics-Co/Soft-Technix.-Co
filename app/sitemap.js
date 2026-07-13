@@ -12,6 +12,7 @@ export default function sitemap() {
     "/pricing",
     "/blog",
     "/careers",
+    "/social-media-marketing",
     "/quote",
     "/contact",
     "/terms",

@@ -10,7 +10,7 @@ import Reveal from "./Reveal";
 import MotionCard from "./MotionCard";
 import { useCurrency } from "./CurrencyProvider";
 
-export default function PricingCards() {
+export default function PricingCards({ filterIds = null }) {
   const { formatPrice, currency, toggleCurrency } = useCurrency();
   const [dynamicPlans, setDynamicPlans] = useState([]);
 
@@ -24,7 +24,10 @@ export default function PricingCards() {
     return () => unsub();
   }, []);
 
-  const pricingPlans = [...staticPlans, ...dynamicPlans];
+  let pricingPlans = [...staticPlans, ...dynamicPlans];
+  if (filterIds) {
+    pricingPlans = pricingPlans.filter((p) => filterIds.includes(p.id));
+  }
 
   return (
     <>
