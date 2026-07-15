@@ -4,6 +4,7 @@ import SplitText from "@/components/SplitText";
 import MotionCard from "@/components/MotionCard";
 import MarketingInquiryForm from "@/components/MarketingInquiryForm";
 import PricingCards from "@/components/PricingCards";
+import LightfallBackground from "@/components/backgrounds/LightfallBackground";
 import {
   FiTarget,
   FiTrendingUp,
@@ -63,7 +64,8 @@ const noList = [
 
 export default function SocialMediaMarketingPage() {
   return (
-    <div className="px-4 pt-10 pb-16">
+    <div className="relative px-4 pt-10 pb-16">
+      <LightfallBackground />
       <Reveal className="text-center mb-4 max-w-2xl mx-auto">
         <p className="eyebrow mb-3">Marketing Services</p>
         <SplitText

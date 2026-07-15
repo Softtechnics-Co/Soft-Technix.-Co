@@ -7,6 +7,7 @@ import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import BlogCard from "@/components/BlogCard";
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
+import StrandsBackground from "@/components/backgrounds/StrandsBackground";
 
 export default function BlogPage() {
   const [posts, setPosts] = useState(staticPosts);
@@ -24,7 +25,8 @@ export default function BlogPage() {
   }, []);
 
   return (
-    <div className="px-4 pt-10 pb-16">
+    <div className="relative px-4 pt-10 pb-16">
+      <StrandsBackground />
       <Reveal className="text-center mb-10">
         <SplitText
           as="h1"

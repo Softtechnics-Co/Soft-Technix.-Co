@@ -1,6 +1,7 @@
 import PricingCards from "@/components/PricingCards";
 import PricingHeading from "@/components/PricingHeading";
 import CountdownBanner from "@/components/CountdownBanner";
+import PlasmaBackground from "@/components/backgrounds/PlasmaBackground";
 
 export const metadata = {
   title: "Pricing — Website, App & Software Packages",
@@ -11,7 +12,8 @@ export const metadata = {
 
 export default function PricingPage() {
   return (
-    <div>
+    <div className="relative">
+      <PlasmaBackground />
       <CountdownBanner />
       <div className="px-4 pt-10 pb-16">
         <PricingHeading />

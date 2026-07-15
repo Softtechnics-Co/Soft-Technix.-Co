@@ -1,6 +1,7 @@
 import ContactForm from "@/components/ContactForm";
 import ContactInfo from "@/components/ContactInfo";
 import BookCall from "@/components/BookCall";
+import RadarBackground from "@/components/backgrounds/RadarBackground";
 
 export const metadata = {
   title: "Contact Us",
@@ -11,7 +12,8 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <div>
+    <div className="relative">
+      <RadarBackground />
       <ContactForm />
       <ContactInfo />
       <BookCall />
