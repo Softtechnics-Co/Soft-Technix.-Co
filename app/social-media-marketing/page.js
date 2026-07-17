@@ -5,6 +5,7 @@ import MotionCard from "@/components/MotionCard";
 import MarketingInquiryForm from "@/components/MarketingInquiryForm";
 import PricingCards from "@/components/PricingCards";
 import LightfallBackground from "@/components/backgrounds/LightfallBackground";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   FiTarget,
   FiTrendingUp,
@@ -14,6 +15,7 @@ import {
 } from "react-icons/fi";
 
 export const metadata = {
+  alternates: { canonical: "https://www.softtechnix.com/social-media-marketing" },
   title: "Social Media Marketing — Ad Campaigns & Growth",
   description:
     "Meta ad campaign management, LinkedIn company page management, and organic social growth strategy from Soft-Technix in Karachi.",
@@ -66,6 +68,7 @@ export default function SocialMediaMarketingPage() {
   return (
     <div className="relative px-4 pt-10 pb-16">
       <LightfallBackground />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Social Media Marketing" }]} />
       <Reveal className="text-center mb-4 max-w-2xl mx-auto">
         <p className="eyebrow mb-3">Marketing Services</p>
         <SplitText

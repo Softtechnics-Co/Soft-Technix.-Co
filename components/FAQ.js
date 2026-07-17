@@ -23,8 +23,22 @@ export default function FAQ() {
 
   const faqs = [...dynamicFaqs, ...staticFaqs];
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
     <section className="py-16 px-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <Reveal className="max-w-3xl mx-auto text-center mb-10">
         <p className="eyebrow mb-3">FAQ</p>
         <h2 className="font-display text-3xl lg:text-4xl font-bold">

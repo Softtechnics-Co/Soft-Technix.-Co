@@ -7,6 +7,7 @@ import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import CaseStudyCard from "@/components/CaseStudyCard";
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export default function CaseStudiesPage() {
   const [caseStudies, setCaseStudies] = useState(staticStudies);
@@ -26,6 +27,7 @@ export default function CaseStudiesPage() {
 
   return (
     <div className="px-4 pt-10 pb-16">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Case Studies" }]} />
       <Reveal className="text-center mb-10">
         <SplitText
           as="h1"

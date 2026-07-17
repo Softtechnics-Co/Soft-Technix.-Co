@@ -24,6 +24,7 @@ const QUICK_LINKS = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/case-studies", label: "Case Studies" },
   { href: "/social-media-marketing", label: "Marketing" },
+  { href: "/seo", label: "SEO Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/blog", label: "Blog" },
   { href: "/careers", label: "Careers" },

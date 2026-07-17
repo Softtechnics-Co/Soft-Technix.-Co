@@ -4,6 +4,7 @@ import PortfolioFilter from "@/components/PortfolioFilter";
 import AboutProjectsHeading from "@/components/AboutProjectsHeading";
 
 export const metadata = {
+  alternates: { canonical: "https://www.softtechnix.com/about" },
   title: "About Us",
   description:
     "Learn about Soft-Technix, a Karachi-based software agency building web, mobile, and design projects for local and international clients.",

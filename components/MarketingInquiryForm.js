@@ -5,7 +5,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { trackEvent } from "@/lib/tracking";
 
-const SERVICES = [
+const DEFAULT_SERVICES = [
   "Meta Ad Campaign Management",
   "LinkedIn Page Management",
   "Organic Growth Strategy",
@@ -13,12 +13,17 @@ const SERVICES = [
   "Not sure yet",
 ];
 
-export default function MarketingInquiryForm() {
+export default function MarketingInquiryForm({
+  services = DEFAULT_SERVICES,
+  title = "Ask about marketing",
+  subtitle = "Tell us a bit about your business and we'll suggest what makes sense.",
+  category = "Marketing",
+}) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    service: SERVICES[0],
+    service: services[0],
     details: "",
   });
   const [loading, setLoading] = useState(false);
@@ -42,7 +47,7 @@ export default function MarketingInquiryForm() {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        projectType: `Marketing — ${formData.service}`,
+        projectType: `${category} — ${formData.service}`,
         budget: "",
         timeline: "",
         details: formData.details,
@@ -51,7 +56,7 @@ export default function MarketingInquiryForm() {
       });
       trackEvent("Lead", "generate_lead", { content_name: "Marketing Inquiry" });
       setSuccessMessage("Got it — we'll get back to you within 24 hours.");
-      setFormData({ name: "", email: "", phone: "", service: SERVICES[0], details: "" });
+      setFormData({ name: "", email: "", phone: "", service: services[0], details: "" });
     } catch (err) {
       console.error(err);
       setError("Something went wrong. Please try again or WhatsApp us instead.");
@@ -61,10 +66,8 @@ export default function MarketingInquiryForm() {
 
   return (
     <div className="border border-violet/15 rounded-2xl p-6 bg-white/60 dark:bg-white/5 backdrop-blur-sm max-w-lg mx-auto">
-      <h2 className="font-display text-xl font-semibold mb-1">Ask about marketing</h2>
-      <p className="text-sm opacity-70 mb-5">
-        Tell us a bit about your business and we'll suggest what makes sense.
-      </p>
+      <h2 className="font-display text-xl font-semibold mb-1">{title}</h2>
+      <p className="text-sm opacity-70 mb-5">{subtitle}</p>
 
       {successMessage ? (
         <p className="text-green-600 text-sm">{successMessage}</p>
@@ -98,7 +101,7 @@ export default function MarketingInquiryForm() {
             onChange={handleChange}
             className="w-full px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet text-sm"
           >
-            {SERVICES.map((s) => (
+            {services.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>

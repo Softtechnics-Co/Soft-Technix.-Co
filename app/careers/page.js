@@ -3,6 +3,7 @@ import SplitText from "@/components/SplitText";
 import CareersRoles from "@/components/CareersRoles";
 
 export const metadata = {
+  alternates: { canonical: "https://www.softtechnix.com/careers" },
   title: "Careers — Join Our Team",
   description:
     "Explore open roles at Soft-Technix, a remote-friendly software agency in Karachi hiring developers and designers.",

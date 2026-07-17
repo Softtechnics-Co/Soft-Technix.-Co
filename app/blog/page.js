@@ -8,6 +8,7 @@ import BlogCard from "@/components/BlogCard";
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
 import StrandsBackground from "@/components/backgrounds/StrandsBackground";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export default function BlogPage() {
   const [posts, setPosts] = useState(staticPosts);
@@ -27,6 +28,7 @@ export default function BlogPage() {
   return (
     <div className="relative px-4 pt-10 pb-16">
       <StrandsBackground />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog" }]} />
       <Reveal className="text-center mb-10">
         <SplitText
           as="h1"
