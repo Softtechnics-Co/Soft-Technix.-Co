@@ -32,6 +32,7 @@ import AdminStatsPanel from "./AdminStatsPanel";
 import AdminCareersPanel from "./AdminCareersPanel";
 import AdminLegalPanel from "./AdminLegalPanel";
 import AdminQuoteRequestsPanel from "./AdminQuoteRequestsPanel";
+import AdminContactsPanel from "./AdminContactsPanel";
 
 // Real Firebase Authentication (email/password). Create the admin account once
 // in Firebase Console → Authentication → Sign-in method → Email/Password → Add user.
@@ -56,6 +57,26 @@ export default function AdminPanel() {
   const [form, setForm] = useState({ name: "", role: "", quote: "", rating: 5 });
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState("chat");
+  const [unreadQuoteCount, setUnreadQuoteCount] = useState(0);
+  const [unreadContactCount, setUnreadContactCount] = useState(0);
+
+  useEffect(() => {
+    if (!authed) return;
+    const q = query(collection(db, "quoteRequests"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(q, (snap) => {
+      setUnreadQuoteCount(snap.docs.filter((d) => d.data().unreadByAdmin).length);
+    });
+    return () => unsub();
+  }, [authed]);
+
+  useEffect(() => {
+    if (!authed) return;
+    const q = query(collection(db, "contacts"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(q, (snap) => {
+      setUnreadContactCount(snap.docs.filter((d) => d.data().unreadByAdmin).length);
+    });
+    return () => unsub();
+  }, [authed]);
 
   useEffect(() => {
     if (!authed) return;
@@ -277,11 +298,29 @@ export default function AdminPanel() {
         </button>
         <button
           onClick={() => setTab("quoterequests")}
-          className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+          className={`relative px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
             tab === "quoterequests" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
           }`}
         >
           Quote Requests
+          {unreadQuoteCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
+              {unreadQuoteCount}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setTab("contacts")}
+          className={`relative px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+            tab === "contacts" ? "bg-violet text-white border-violet" : "border-violet/30 hover:bg-violet/10"
+          }`}
+        >
+          Contacts
+          {unreadContactCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
+              {unreadContactCount}
+            </span>
+          )}
         </button>
       </div>
 
@@ -299,6 +338,7 @@ export default function AdminPanel() {
       {tab === "careers" && <AdminCareersPanel />}
       {tab === "legal" && <AdminLegalPanel />}
       {tab === "quoterequests" && <AdminQuoteRequestsPanel />}
+      {tab === "contacts" && <AdminContactsPanel />}
 
       {tab === "testimonials" && (
         <>

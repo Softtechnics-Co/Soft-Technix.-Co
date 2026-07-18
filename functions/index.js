@@ -2,9 +2,13 @@
  * Firebase Cloud Functions for Softtechnix.
  *
  * Contains:
- *   1. notifyAdminOnNewMessage — emails admin on new chat messages (existing)
- *   2. sendSignupOtp           — generates + emails a 6-digit signup OTP via SendGrid
- *   3. verifySignupOtp         — verifies the OTP, creates the Firebase Auth user,
+ *   1. notifyAdminOnNewMessage      — emails admin on new chat messages (existing)
+ *   2. notifyAdminOnNewQuoteRequest — emails admin on new quote/marketing inquiry
+ *                                     (QuoteForm + MarketingInquiryForm both write
+ *                                     to the "quoteRequests" collection)
+ *   3. notifyAdminOnNewContact      — emails admin on new ContactForm submission
+ *   4. sendSignupOtp           — generates + emails a 6-digit signup OTP via SendGrid
+ *   5. verifySignupOtp         — verifies the OTP, creates the Firebase Auth user,
  *                                and returns a custom token so the client can log in
  *
  * SETUP (one-time):
@@ -37,6 +41,31 @@ const transporter = nodemailer.createTransport({
   auth: { user: gmailUser, pass: gmailPass },
 });
 
+// ---------------------------------------------------------------------------
+// WhatsApp instant alert via CallMeBot (free — no cost, no signup fee).
+// One-time setup (per admin phone number):
+//   1. Save +34 644 59 71 67 in your phone contacts as "CallMeBot".
+//   2. WhatsApp that number: "I allow callmebot to send me messages"
+//   3. You'll get an apikey back in a reply message.
+//   4. Set config: firebase functions:config:set callmebot.phone="923XXXXXXXXX" callmebot.apikey="123456"
+//      (phone in international format, no + or spaces)
+// If not configured, this silently does nothing — email notifications still work.
+// ---------------------------------------------------------------------------
+const callmebotPhone = functions.config().callmebot?.phone;
+const callmebotApikey = functions.config().callmebot?.apikey;
+
+async function sendWhatsAppAlert(text) {
+  if (!callmebotPhone || !callmebotApikey) return;
+  try {
+    const url = `https://api.callmebot.com/whatsapp.php?phone=${callmebotPhone}&text=${encodeURIComponent(
+      text
+    )}&apikey=${callmebotApikey}`;
+    await fetch(url);
+  } catch (err) {
+    console.error("WhatsApp alert (CallMeBot) failed:", err);
+  }
+}
+
 exports.notifyAdminOnNewMessage = functions.firestore
   .document("chats/{chatId}/messages/{messageId}")
   .onCreate(async (snap, context) => {
@@ -48,23 +77,108 @@ exports.notifyAdminOnNewMessage = functions.firestore
     const chatDoc = await admin.firestore().collection("chats").doc(chatId).get();
     const chatData = chatDoc.data() || {};
 
-    if (!gmailUser || !gmailPass || !adminEmail) {
-      console.log("Email not configured — skipping notifyAdminOnNewMessage.");
-      return null;
+    if (gmailUser && gmailPass && adminEmail) {
+      await transporter.sendMail({
+        from: `"Softtechnix Chat" <${gmailUser}>`,
+        to: adminEmail,
+        subject: `New chat message from ${chatData.name || "a visitor"}`,
+        text: `${chatData.name || "A visitor"} says:\n\n"${message.text}"\n\nReply from the admin dashboard: https://www.softtechnix.com/admin`,
+      });
+    } else {
+      console.log("Email not configured — skipping email for notifyAdminOnNewMessage.");
     }
 
-    await transporter.sendMail({
-      from: `"Softtechnix Chat" <${gmailUser}>`,
-      to: adminEmail,
-      subject: `New chat message from ${chatData.name || "a visitor"}`,
-      text: `${chatData.name || "A visitor"} says:\n\n"${message.text}"\n\nReply from the admin dashboard: https://www.softtechnix.com/admin`,
-    });
+    await sendWhatsAppAlert(
+      `💬 New chat message from ${chatData.name || "a visitor"}:\n"${message.text}"`
+    );
 
     return null;
   });
 
 // ---------------------------------------------------------------------------
-// 2. NEW: Signup OTP via SendGrid
+// 2. NEW: notify admin on new quote request / marketing inquiry
+//    (QuoteForm.js and MarketingInquiryForm.js both write to "quoteRequests")
+// ---------------------------------------------------------------------------
+exports.notifyAdminOnNewQuoteRequest = functions.firestore
+  .document("quoteRequests/{requestId}")
+  .onCreate(async (snap) => {
+    const data = snap.data();
+
+    if (gmailUser && gmailPass && adminEmail) {
+      await transporter.sendMail({
+        from: `"Softtechnix Website" <${gmailUser}>`,
+        to: adminEmail,
+        subject: `New quote request from ${data.name || "a visitor"}`,
+        text: [
+          `Name: ${data.name || "-"}`,
+          `Email: ${data.email || "-"}`,
+          `Phone: ${data.phone || "-"}`,
+          `Project type: ${data.projectType || "-"}`,
+          `Budget: ${data.budget || "-"}`,
+          `Timeline: ${data.timeline || "-"}`,
+          data.referredBy ? `Referred by: ${data.referredBy}` : null,
+          "",
+          `Details:\n${data.details || "-"}`,
+          "",
+          "View in admin dashboard: https://www.softtechnix.com/admin",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    } else {
+      console.log("Email not configured — skipping email for notifyAdminOnNewQuoteRequest.");
+    }
+
+    await sendWhatsAppAlert(
+      `📩 New quote request from ${data.name || "a visitor"} (${data.projectType || "-"})\nBudget: ${
+        data.budget || "-"
+      } | Timeline: ${data.timeline || "-"}\nPhone: ${data.phone || "-"}`
+    );
+
+    return null;
+  });
+
+// ---------------------------------------------------------------------------
+// 3. NEW: notify admin on new contact form submission ("contacts" collection)
+// ---------------------------------------------------------------------------
+exports.notifyAdminOnNewContact = functions.firestore
+  .document("contacts/{contactId}")
+  .onCreate(async (snap) => {
+    const data = snap.data();
+
+    if (gmailUser && gmailPass && adminEmail) {
+      await transporter.sendMail({
+        from: `"Softtechnix Website" <${gmailUser}>`,
+        to: adminEmail,
+        subject: `New contact form message from ${data.name || "a visitor"}`,
+        text: [
+          `Name: ${data.name || "-"}`,
+          `Email: ${data.email || "-"}`,
+          `Phone: ${data.phone || "-"}`,
+          `Subject: ${data.subject || "-"}`,
+          "",
+          `Message:\n${data.message || "-"}`,
+          "",
+          "View in admin dashboard: https://www.softtechnix.com/admin",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    } else {
+      console.log("Email not configured — skipping email for notifyAdminOnNewContact.");
+    }
+
+    await sendWhatsAppAlert(
+      `✉️ New contact message from ${data.name || "a visitor"} (${data.subject || "-"})\n"${
+        data.message || "-"
+      }"`
+    );
+
+    return null;
+  });
+
+// ---------------------------------------------------------------------------
+// 4. NEW: Signup OTP via SendGrid
 // ---------------------------------------------------------------------------
 const sendgridKey = functions.config().sendgrid?.key;
 const sendgridFrom = functions.config().sendgrid?.from;

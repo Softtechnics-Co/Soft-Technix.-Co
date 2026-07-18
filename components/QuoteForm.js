@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
+import emailjs from "@emailjs/browser";
+import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
 import Reveal from "./Reveal";
 
@@ -48,7 +50,27 @@ export default function QuoteForm() {
         ...formData,
         referredBy: referralCode,
         createdAt: new Date(),
+        unreadByAdmin: true,
       });
+
+      if (isEmailJsConfigured) {
+        try {
+          await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            {
+              to_name: formData.name,
+              to_email: formData.email,
+              subject: "Your quote request to Softtechnix",
+              message: `Thanks for your quote request (${formData.projectType}). We'll get back to you within 24 hours with a scoped estimate.`,
+            },
+            EMAILJS_CONFIG.publicKey
+          );
+        } catch (emailError) {
+          console.error("Auto-reply email failed:", emailError);
+        }
+      }
+
       setSuccessMessage("Quote request received! We'll get back to you shortly.");
       trackEvent("Lead", "generate_lead", { content_name: "Quote Request" });
       setFormData(initialState);

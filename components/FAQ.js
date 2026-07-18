@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import Reveal from "./Reveal";
 
-export default function FAQ() {
+export default function FAQ({ category = null }) {
   const [open, setOpen] = useState(0);
   const [dynamicFaqs, setDynamicFaqs] = useState([]);
 
@@ -21,7 +21,12 @@ export default function FAQ() {
     return () => unsub();
   }, []);
 
-  const faqs = [...dynamicFaqs, ...staticFaqs];
+  let faqs = [...dynamicFaqs, ...staticFaqs];
+  if (category) {
+    faqs = faqs.filter((f) => (f.category || "general") === category);
+  }
+
+  if (faqs.length === 0) return null;
 
   const faqSchema = {
     "@context": "https://schema.org",

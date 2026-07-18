@@ -1,10 +1,11 @@
-import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/SplitText";
 import MotionCard from "@/components/MotionCard";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RadarBackground from "@/components/backgrounds/RadarBackground";
 import MarketingInquiryForm from "@/components/MarketingInquiryForm";
+import PricingCards from "@/components/PricingCards";
+import FAQ from "@/components/FAQ";
 import { FiCheckCircle } from "react-icons/fi";
 
 export const metadata = {
@@ -162,17 +163,22 @@ export default function SeoPage() {
         ))}
       </div>
 
-      <Reveal className="max-w-2xl mx-auto mt-14 border border-violet/15 rounded-2xl p-6 bg-violet/5 text-center">
+      <Reveal className="max-w-2xl mx-auto mt-14 text-center">
         <p className="text-sm opacity-80">
           Not every site needs every item on this list. We start with an audit,
-          then scope a plan around what will actually move the needle for you — see
-          our{" "}
-          <Link href="/pricing" className="text-violet hover:underline">
-            SEO &amp; Local SEO Starter package
-          </Link>{" "}
-          for a fixed starting point.
+          then scope a plan around what will actually move the needle for you —
+          here's a fixed starting point.
         </p>
       </Reveal>
+
+      <Reveal className="text-center mt-10 mb-8">
+        <h2 className="font-display text-2xl lg:text-3xl font-bold">
+          SEO <span className="text-violet">Packages</span>
+        </h2>
+      </Reveal>
+      <PricingCards filterIds={["seo-starter", "seo-growth"]} />
+
+      <FAQ category="seo" />
 
       <Reveal className="mt-14">
         <MarketingInquiryForm

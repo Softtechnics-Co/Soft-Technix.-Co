@@ -40,6 +40,7 @@ export default function ContactForm() {
       await addDoc(collection(db, "contacts"), {
         ...formData,
         createdAt: new Date(),
+        unreadByAdmin: true,
       });
 
       if (isEmailJsConfigured) {

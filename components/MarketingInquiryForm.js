@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
+import emailjs from "@emailjs/browser";
+import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
 
 const DEFAULT_SERVICES = [
@@ -53,7 +55,27 @@ export default function MarketingInquiryForm({
         details: formData.details,
         referredBy: null,
         createdAt: new Date(),
+        unreadByAdmin: true,
       });
+
+      if (isEmailJsConfigured) {
+        try {
+          await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            {
+              to_name: formData.name,
+              to_email: formData.email,
+              subject: `Your ${category} inquiry to Softtechnix`,
+              message: `Thanks for reaching out about ${formData.service}. We'll get back to you within 24 hours.`,
+            },
+            EMAILJS_CONFIG.publicKey
+          );
+        } catch (emailError) {
+          console.error("Auto-reply email failed:", emailError);
+        }
+      }
+
       trackEvent("Lead", "generate_lead", { content_name: "Marketing Inquiry" });
       setSuccessMessage("Got it — we'll get back to you within 24 hours.");
       setFormData({ name: "", email: "", phone: "", service: services[0], details: "" });
