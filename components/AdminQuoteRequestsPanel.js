@@ -10,13 +10,17 @@ import {
   orderBy,
   query,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { FiTrash2, FiGift } from "react-icons/fi";
 import {
   playAdminPing,
   requestAdminNotificationPermission,
   showAdminNotification,
+  sendClientNotification,
 } from "@/lib/notify";
+
+const STATUS_OPTIONS = ["Pending", "In Progress", "Completed"];
 
 export default function AdminQuoteRequestsPanel() {
   const [requests, setRequests] = useState([]);
@@ -58,17 +62,46 @@ export default function AdminQuoteRequestsPanel() {
     await updateDoc(doc(db, "quoteRequests", id), { unreadByAdmin: false });
   };
 
+  const markAllRead = async () => {
+    const unread = requests.filter((r) => r.unreadByAdmin);
+    if (unread.length === 0) return;
+    const batch = writeBatch(db);
+    unread.forEach((r) => batch.update(doc(db, "quoteRequests", r.id), { unreadByAdmin: false }));
+    await batch.commit();
+  };
+
+  const handleStatusChange = async (r, newStatus) => {
+    await updateDoc(doc(db, "quoteRequests", r.id), { status: newStatus });
+
+    if (newStatus === "Completed" && r.status !== "Completed") {
+      await sendClientNotification(
+        r.email,
+        r.name,
+        "Your project is complete — we'd love your feedback!",
+        `Hi ${r.name || "there"}, your ${r.projectType || "project"} is now marked complete. If you have a minute, we'd really appreciate a short review: https://www.softtechnix.com/leave-a-review`
+      );
+    }
+  };
+
   const referredCount = requests.filter((r) => r.referredBy).length;
   const unreadCount = requests.filter((r) => r.unreadByAdmin).length;
 
   return (
     <div>
-      <div className="flex items-center gap-2 mb-6 text-sm">
-        <FiGift className="text-violet" />
-        <span>
+      <div className="flex items-center justify-between gap-2 mb-6 text-sm flex-wrap">
+        <span className="flex items-center gap-2">
+          <FiGift className="text-violet" />
           {referredCount} of {requests.length} quote requests came from a referral link
           {unreadCount > 0 && ` · ${unreadCount} unread`}
         </span>
+        {unreadCount > 0 && (
+          <button
+            onClick={markAllRead}
+            className="text-xs font-semibold text-violet hover:underline shrink-0"
+          >
+            Mark all read
+          </button>
+        )}
       </div>
       <div className="space-y-3">
         {requests.map((r) => (
@@ -101,6 +134,25 @@ export default function AdminQuoteRequestsPanel() {
                   </span>
                 )}
                 <p className="text-sm opacity-80 mt-2">{r.details}</p>
+                <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                  <select
+                    value={r.status || "Pending"}
+                    onChange={(e) => handleStatusChange(r, e.target.value)}
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
+                      r.status === "Completed"
+                        ? "bg-green-500/10 text-green-600 border-green-500/30"
+                        : r.status === "In Progress"
+                        ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                        : "bg-violet/10 text-violet border-violet/30"
+                    }`}
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <button
                 onClick={(e) => {

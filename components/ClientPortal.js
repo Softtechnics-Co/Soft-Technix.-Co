@@ -701,6 +701,16 @@ export default function ClientPortal() {
           >
             {referralCopied ? "Copied!" : "Copy"}
           </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `I've been using Soft-Technix for my project — here's my referral link: ${referralLink}`
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs bg-[#25D366] text-white px-3 py-2 rounded-lg font-medium hover:opacity-90 transition-opacity shrink-0"
+          >
+            Share
+          </a>
         </div>
       </div>
 

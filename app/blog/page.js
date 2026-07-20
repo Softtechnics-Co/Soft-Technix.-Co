@@ -36,6 +36,12 @@ export default function BlogPage() {
           className="font-display text-3xl lg:text-4xl font-bold"
         />
         <p className="opacity-70 mt-2">Notes from projects we've actually shipped.</p>
+        <a
+          href="/rss.xml"
+          className="inline-flex items-center gap-1 text-xs text-violet hover:underline mt-2"
+        >
+          Subscribe via RSS
+        </a>
       </Reveal>
       <div className="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto">
         {posts.map((post, i) => (

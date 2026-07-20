@@ -55,6 +55,24 @@ export default function BlogPostPage() {
           })}
         </p>
         <h1 className="font-display text-3xl lg:text-4xl font-bold mb-6">{title}</h1>
+        <div className="flex items-center justify-between mb-6 -mt-2">
+          <p className="text-xs opacity-50">
+            {Math.max(1, Math.round((content || "").split(/\s+/).length / 200))} min read
+          </p>
+          <button
+            onClick={() => {
+              const shareData = { title, url: window.location.href };
+              if (navigator.share) {
+                navigator.share(shareData).catch(() => {});
+              } else {
+                navigator.clipboard.writeText(window.location.href);
+              }
+            }}
+            className="text-xs text-violet hover:underline"
+          >
+            Share
+          </button>
+        </div>
         {lang === "ur" && !isTranslated && (
           <p className="text-xs opacity-50 mb-4 border border-violet/20 rounded-lg px-3 py-2 inline-block">
             This post isn't translated yet — showing the English version.

@@ -10,6 +10,7 @@ import {
   orderBy,
   query,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { FiTrash2, FiMail } from "react-icons/fi";
 import {
@@ -58,16 +59,32 @@ export default function AdminContactsPanel() {
     await updateDoc(doc(db, "contacts", id), { unreadByAdmin: false });
   };
 
+  const markAllRead = async () => {
+    const unread = contacts.filter((c) => c.unreadByAdmin);
+    if (unread.length === 0) return;
+    const batch = writeBatch(db);
+    unread.forEach((c) => batch.update(doc(db, "contacts", c.id), { unreadByAdmin: false }));
+    await batch.commit();
+  };
+
   const unreadCount = contacts.filter((c) => c.unreadByAdmin).length;
 
   return (
     <div>
-      <div className="flex items-center gap-2 mb-6 text-sm">
-        <FiMail className="text-violet" />
-        <span>
+      <div className="flex items-center justify-between gap-2 mb-6 text-sm flex-wrap">
+        <span className="flex items-center gap-2">
+          <FiMail className="text-violet" />
           {contacts.length} contact message{contacts.length === 1 ? "" : "s"}
           {unreadCount > 0 && ` · ${unreadCount} unread`}
         </span>
+        {unreadCount > 0 && (
+          <button
+            onClick={markAllRead}
+            className="text-xs font-semibold text-violet hover:underline shrink-0"
+          >
+            Mark all read
+          </button>
+        )}
       </div>
       <div className="space-y-3">
         {contacts.map((c) => (

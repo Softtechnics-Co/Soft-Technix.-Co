@@ -8,6 +8,7 @@ import ThreeBackground from "@/components/ThreeBackground";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import LiveChatWidget from "@/components/LiveChatWidget";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import CookieConsent from "@/components/CookieConsent";
 import SplashScreen from "@/components/SplashScreen";
 import Analytics from "@/components/Analytics";
 import MetaPixel from "@/components/MetaPixel";
@@ -41,7 +42,10 @@ export const metadata = {
     "software agency Pakistan",
   ],
   robots: { index: true, follow: true },
-  alternates: { canonical: SITE_URL },
+  alternates: {
+    canonical: SITE_URL,
+    types: { "application/rss+xml": `${SITE_URL}/rss.xml` },
+  },
   openGraph: {
     title: "Soft-Technix — Software, Web, Mobile & Design Agency in Karachi",
     description:
@@ -132,16 +136,23 @@ export default function RootLayout({ children }) {
         <MetaPixel />
       </head>
       <body className="antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-violet focus:text-white focus:px-4 focus:py-2 focus:rounded-lg"
+        >
+          Skip to content
+        </a>
         <ThemeProvider>
           <CurrencyProvider>
           <LanguageProvider>
           <ThreeBackground />
           <Header />
-          <main className="min-h-[60vh]">{children}</main>
+          <main id="main-content" className="min-h-[60vh]">{children}</main>
           <Footer />
           <WhatsAppButton />
           <LiveChatWidget />
           <ExitIntentPopup />
+          <CookieConsent />
           <SplashScreen />
           </LanguageProvider>
           </CurrencyProvider>

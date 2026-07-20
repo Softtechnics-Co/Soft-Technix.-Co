@@ -107,13 +107,41 @@ the code — you don't have to touch code to add more of any of these:
 - **Pricing** — add extra packages (the original 4 stay in `lib/pricing.js`)
 - **Blog**, **Testimonials** — already covered
 
-## 12. Optional: Real Email Alerts When Admin is Offline
+## 12. Optional: Real Email + WhatsApp Alerts When Admin is Offline
 
-The in-app browser notification for new chat messages only works while
-`/admin` is open in a tab. For a real email alert even when it's closed, see
-`functions/index.js` — it's a ready-to-deploy Firebase Cloud Function with
-full setup steps in its comments. This is a separate deployment from the
-Next.js app (`firebase deploy --only functions`).
+The in-app browser notification for new chat messages, quote requests, and
+contact messages only works while `/admin` is open in a tab. For real alerts
+even when it's closed, see `functions/index.js` — it's a ready-to-deploy
+Firebase Cloud Function with full setup steps in its comments. This is a
+separate deployment from the Next.js app (`firebase deploy --only functions`).
+
+It sends two kinds of alerts, independently of each other:
+
+**Email** (needs your Gmail app password):
+```
+firebase functions:config:set gmail.user="you@gmail.com" gmail.pass="app-password" admin.email="you@gmail.com"
+```
+
+**WhatsApp** (free, via CallMeBot — no signup fee):
+1. Save `+34 644 59 71 67` in your phone as "CallMeBot"
+2. WhatsApp that number: `I allow callmebot to send me messages`
+3. You'll get an apikey back in a reply message
+4. Run:
+```
+firebase functions:config:set callmebot.phone="923151133634" callmebot.apikey="YOUR_APIKEY"
+```
+
+Then deploy: `firebase deploy --only functions`
+
+If you skip either config, that channel is just silently skipped — the other
+still works.
+
+### New admin panel features (already in the code)
+- **Contacts tab** — view/delete ContactForm submissions (previously only emailed, not visible in `/admin`)
+- **Unread badges + sound** — Quote Requests and Contacts tabs show a red count badge and play a sound + browser notification on new items; click an item (or "Mark all read") to clear it
+- **Quote status tracker** — each quote request has a Pending / In Progress / Completed dropdown; marking one "Completed" automatically emails the client asking for a testimonial (uses the same EmailJS setup as section 3)
+- **Newsletter welcome email** — subscribing now also sends an instant confirmation email (same EmailJS setup)
+- **AI Marketing page** (`/ai-marketing`) — new service page with its own pricing packages and FAQs, editable the same way as other pages via `lib/pricing.js` and the FAQ admin panel
 
 ## 13. Phone Number Verification (real SMS — needs Blaze plan)
 

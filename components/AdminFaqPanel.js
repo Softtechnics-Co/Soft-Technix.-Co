@@ -63,6 +63,7 @@ export default function AdminFaqPanel() {
         >
           <option value="general">General (homepage FAQ)</option>
           <option value="seo">SEO page</option>
+          <option value="ai">AI Marketing page</option>
         </select>
         <button
           type="submit"

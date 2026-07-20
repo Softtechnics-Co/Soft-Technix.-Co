@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
+import emailjs from "@emailjs/browser";
+import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { FiSend } from "react-icons/fi";
 
 export default function Newsletter() {
@@ -18,6 +20,26 @@ export default function Newsletter() {
         email,
         createdAt: new Date(),
       });
+
+      if (isEmailJsConfigured) {
+        try {
+          await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            {
+              to_email: email,
+              to_name: email.split("@")[0],
+              subject: "You're subscribed to Soft-Technix",
+              message:
+                "Thanks for subscribing! You'll get our project write-ups and updates straight to your inbox — no spam, unsubscribe anytime.",
+            },
+            EMAILJS_CONFIG.publicKey
+          );
+        } catch (emailError) {
+          console.error("Newsletter welcome email failed:", emailError);
+        }
+      }
+
       setStatus("done");
       setEmail("");
     } catch (error) {
