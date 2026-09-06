@@ -15,8 +15,18 @@ service cloud.firestore {
     }
 
     // Anyone can submit a contact form message, but only a signed-in admin can read/manage them.
+    // Basic shape validation (required fields present, sane types/lengths) blocks
+    // bots that write to Firestore directly instead of using the real form.
+    function isValidLead(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+        data.email is string && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        (!('phone' in data) || data.phone is string) &&
+        (!('details' in data) || (data.details is string && data.details.size() < 5000)) &&
+        (!('message' in data) || (data.message is string && data.message.size() < 5000));
+    }
+
     match /contacts/{id} {
-      allow create: if true;
+      allow create: if isValidLead(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
 
@@ -27,7 +37,7 @@ service cloud.firestore {
     }
 
     match /quoteRequests/{id} {
-      allow create: if true;
+      allow create: if isValidLead(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
 
