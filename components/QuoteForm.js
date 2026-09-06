@@ -8,6 +8,7 @@ import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
 import { detectVisitorCountry } from "@/lib/geo";
+import { honeypotFieldProps, isLikelyBot, HONEYPOT_FIELD } from "@/lib/spamGuard";
 import Reveal from "./Reveal";
 
 const initialState = {
@@ -28,6 +29,7 @@ export default function QuoteForm() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errors, setErrors] = useState({});
+  const mountedAt = useState(() => Date.now())[0];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -36,6 +38,13 @@ export default function QuoteForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLikelyBot(formData, mountedAt)) {
+      // Pretend it worked so the bot moves on; nothing is actually saved.
+      setSuccessMessage("Quote request received! We'll get back to you shortly.");
+      setFormData(initialState);
+      setTimeout(() => setSuccessMessage(""), 5000);
+      return;
+    }
     if (!formData.name || !formData.email || !formData.details) {
       setErrors({
         name: !formData.name,
@@ -48,8 +57,9 @@ export default function QuoteForm() {
     setLoading(true);
     try {
       const country = await detectVisitorCountry();
+      const { [HONEYPOT_FIELD]: _honeypot, ...cleanData } = formData;
       await addDoc(collection(db, "quoteRequests"), {
-        ...formData,
+        ...cleanData,
         country,
         referredBy: referralCode,
         createdAt: new Date(),
@@ -98,6 +108,7 @@ export default function QuoteForm() {
         </p>
       )}
       <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-5">
+        <input {...honeypotFieldProps()} value={formData[HONEYPOT_FIELD] || ""} onChange={handleChange} />
         <div>
           <input
             name="name"

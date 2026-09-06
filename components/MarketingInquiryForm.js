@@ -7,6 +7,7 @@ import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
 import { detectVisitorCountry } from "@/lib/geo";
+import { honeypotFieldProps, isLikelyBot, HONEYPOT_FIELD } from "@/lib/spamGuard";
 
 const DEFAULT_SERVICES = [
   "Meta Ad Campaign Management",
@@ -32,6 +33,7 @@ export default function MarketingInquiryForm({
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
+  const mountedAt = useState(() => Date.now())[0];
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -39,6 +41,11 @@ export default function MarketingInquiryForm({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLikelyBot(formData, mountedAt)) {
+      setSuccessMessage("Got it — we'll get back to you within 24 hours.");
+      setFormData({ name: "", email: "", phone: "", service: services[0], details: "" });
+      return;
+    }
     if (!formData.name || !formData.email) {
       setError("Name and email are required.");
       return;
@@ -98,6 +105,7 @@ export default function MarketingInquiryForm({
         <p className="text-green-600 text-sm">{successMessage}</p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
+          <input {...honeypotFieldProps()} value={formData[HONEYPOT_FIELD] || ""} onChange={handleChange} />
           <input
             name="name"
             value={formData.name}

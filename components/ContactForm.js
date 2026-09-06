@@ -8,6 +8,7 @@ import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
 import { detectVisitorCountry } from "@/lib/geo";
+import { honeypotFieldProps, isLikelyBot, HONEYPOT_FIELD } from "@/lib/spamGuard";
 import Reveal from "./Reveal";
 
 const initialState = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -17,6 +18,7 @@ export default function ContactForm() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errors, setErrors] = useState({});
+  const mountedAt = useState(() => Date.now())[0];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -25,6 +27,13 @@ export default function ContactForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (isLikelyBot(formData, mountedAt)) {
+      setSuccessMessage("Form submitted successfully!");
+      setFormData(initialState);
+      setTimeout(() => setSuccessMessage(""), 5000);
+      return;
+    }
 
     if (!formData.name || !formData.email || !formData.message) {
       setErrors({
@@ -39,8 +48,9 @@ export default function ContactForm() {
 
     try {
       const country = await detectVisitorCountry();
+      const { [HONEYPOT_FIELD]: _honeypot, ...cleanData } = formData;
       await addDoc(collection(db, "contacts"), {
-        ...formData,
+        ...cleanData,
         country,
         createdAt: new Date(),
         unreadByAdmin: true,
@@ -99,6 +109,7 @@ export default function ContactForm() {
         </a>
       </div>
       <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-5">
+        <input {...honeypotFieldProps()} value={formData[HONEYPOT_FIELD] || ""} onChange={handleChange} />
         {fields.map((f) => (
           <div key={f.name}>
             <input
