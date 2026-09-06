@@ -7,6 +7,7 @@ import { collection, addDoc } from "firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
+import { detectVisitorCountry } from "@/lib/geo";
 import Reveal from "./Reveal";
 
 const initialState = {
@@ -46,8 +47,10 @@ export default function QuoteForm() {
     setErrors({});
     setLoading(true);
     try {
+      const country = await detectVisitorCountry();
       await addDoc(collection(db, "quoteRequests"), {
         ...formData,
+        country,
         referredBy: referralCode,
         createdAt: new Date(),
         unreadByAdmin: true,

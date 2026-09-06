@@ -12,7 +12,7 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
-import { FiTrash2, FiGift } from "react-icons/fi";
+import { FiTrash2, FiGift, FiChevronDown, FiGlobe, FiPhone } from "react-icons/fi";
 import {
   playAdminPing,
   requestAdminNotificationPermission,
@@ -24,6 +24,7 @@ const STATUS_OPTIONS = ["Pending", "In Progress", "Completed"];
 
 export default function AdminQuoteRequestsPanel() {
   const [requests, setRequests] = useState([]);
+  const [expandedId, setExpandedId] = useState(null);
   const knownIds = useRef(new Set());
   const isFirstLoad = useRef(true);
 
@@ -60,6 +61,13 @@ export default function AdminQuoteRequestsPanel() {
 
   const markRead = async (id) => {
     await updateDoc(doc(db, "quoteRequests", id), { unreadByAdmin: false });
+  };
+
+  // Clicking a row opens/closes its full detail (name, email, phone, budget,
+  // timeline, country, details) and marks it read the first time it's opened.
+  const toggleExpand = (r) => {
+    setExpandedId((prev) => (prev === r.id ? null : r.id));
+    if (r.unreadByAdmin) markRead(r.id);
   };
 
   const markAllRead = async () => {
@@ -104,68 +112,101 @@ export default function AdminQuoteRequestsPanel() {
         )}
       </div>
       <div className="space-y-3">
-        {requests.map((r) => (
-          <div
-            key={r.id}
-            onClick={() => r.unreadByAdmin && markRead(r.id)}
-            className={`border rounded-xl p-4 transition-colors ${
-              r.unreadByAdmin
-                ? "border-violet bg-violet/5 cursor-pointer"
-                : "border-violet/15"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-semibold text-sm flex items-center gap-2">
-                  {r.name} — {r.projectType}
-                  {r.unreadByAdmin && (
-                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-white bg-violet px-2 py-0.5 rounded-full">
-                      New
+        {requests.map((r) => {
+          const isOpen = expandedId === r.id;
+          return (
+            <div
+              key={r.id}
+              onClick={() => toggleExpand(r)}
+              className={`border rounded-xl p-4 transition-colors cursor-pointer ${
+                r.unreadByAdmin ? "border-violet bg-violet/5" : "border-violet/15"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm flex items-center gap-2">
+                    {r.name} — {r.projectType}
+                    {r.unreadByAdmin && (
+                      <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-white bg-violet px-2 py-0.5 rounded-full">
+                        New
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs opacity-60">
+                    {r.email} {r.phone && `· ${r.phone}`} {r.country && `· ${r.country}`}
+                  </p>
+                  <p className="text-xs opacity-60 mt-1">
+                    Budget: {r.budget || "—"} | Timeline: {r.timeline || "—"}
+                  </p>
+                  {r.referredBy && (
+                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-violet bg-violet/10 px-2 py-0.5 rounded-full mt-2">
+                      Referral code: {r.referredBy}
                     </span>
                   )}
-                </p>
-                <p className="text-xs opacity-60">{r.email} {r.phone && `· ${r.phone}`}</p>
-                <p className="text-xs opacity-60 mt-1">
-                  Budget: {r.budget || "—"} | Timeline: {r.timeline || "—"}
-                </p>
-                {r.referredBy && (
-                  <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-violet bg-violet/10 px-2 py-0.5 rounded-full mt-2">
-                    Referral code: {r.referredBy}
-                  </span>
-                )}
-                <p className="text-sm opacity-80 mt-2">{r.details}</p>
-                <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                  <select
-                    value={r.status || "Pending"}
-                    onChange={(e) => handleStatusChange(r, e.target.value)}
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
-                      r.status === "Completed"
-                        ? "bg-green-500/10 text-green-600 border-green-500/30"
-                        : r.status === "In Progress"
-                        ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
-                        : "bg-violet/10 text-violet border-violet/30"
-                    }`}
+                  {!isOpen && (
+                    <p className="text-sm opacity-80 mt-2 truncate">{r.details}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <FiChevronDown
+                    className={`text-violet/60 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(r.id);
+                    }}
+                    className="text-red-500 hover:text-red-600"
                   >
-                    {STATUS_OPTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                    <FiTrash2 />
+                  </button>
                 </div>
               </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(r.id);
-                }}
-                className="text-red-500 hover:text-red-600 shrink-0"
-              >
-                <FiTrash2 />
-              </button>
+
+              {isOpen && (
+                <div
+                  className="mt-3 pt-3 border-t border-violet/10 space-y-2 text-sm"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p><span className="font-semibold">Name:</span> {r.name || "—"}</p>
+                  <p><span className="font-semibold">Email:</span> {r.email || "—"}</p>
+                  <p className="flex items-center gap-1">
+                    <FiPhone className="text-violet/60" />
+                    <span className="font-semibold">Phone:</span> {r.phone || "—"}
+                  </p>
+                  <p className="flex items-center gap-1">
+                    <FiGlobe className="text-violet/60" />
+                    <span className="font-semibold">Country:</span> {r.country || "Unknown"}
+                  </p>
+                  <p><span className="font-semibold">Budget:</span> {r.budget || "—"}</p>
+                  <p><span className="font-semibold">Timeline:</span> {r.timeline || "—"}</p>
+                  <p><span className="font-semibold">Project Type:</span> {r.projectType || "—"}</p>
+                  <p className="opacity-80"><span className="font-semibold">Details:</span> {r.details || "—"}</p>
+
+                  <div className="pt-1">
+                    <select
+                      value={r.status || "Pending"}
+                      onChange={(e) => handleStatusChange(r, e.target.value)}
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
+                        r.status === "Completed"
+                          ? "bg-green-500/10 text-green-600 border-green-500/30"
+                          : r.status === "In Progress"
+                          ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                          : "bg-violet/10 text-violet border-violet/30"
+                      }`}
+                    >
+                      {STATUS_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
         {requests.length === 0 && <p className="text-sm opacity-60">No quote requests yet.</p>}
       </div>
     </div>

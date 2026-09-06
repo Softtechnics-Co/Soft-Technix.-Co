@@ -12,7 +12,7 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
-import { FiTrash2, FiMail } from "react-icons/fi";
+import { FiTrash2, FiMail, FiChevronDown, FiGlobe, FiPhone } from "react-icons/fi";
 import {
   playAdminPing,
   requestAdminNotificationPermission,
@@ -21,6 +21,7 @@ import {
 
 export default function AdminContactsPanel() {
   const [contacts, setContacts] = useState([]);
+  const [expandedId, setExpandedId] = useState(null);
   const knownIds = useRef(new Set());
   const isFirstLoad = useRef(true);
 
@@ -59,6 +60,13 @@ export default function AdminContactsPanel() {
     await updateDoc(doc(db, "contacts", id), { unreadByAdmin: false });
   };
 
+  // Clicking a row opens/closes its full detail (name, email, phone, country,
+  // message) and marks it read the first time it's opened.
+  const toggleExpand = (c) => {
+    setExpandedId((prev) => (prev === c.id ? null : c.id));
+    if (c.unreadByAdmin) markRead(c.id);
+  };
+
   const markAllRead = async () => {
     const unread = contacts.filter((c) => c.unreadByAdmin);
     if (unread.length === 0) return;
@@ -87,41 +95,71 @@ export default function AdminContactsPanel() {
         )}
       </div>
       <div className="space-y-3">
-        {contacts.map((c) => (
-          <div
-            key={c.id}
-            onClick={() => c.unreadByAdmin && markRead(c.id)}
-            className={`border rounded-xl p-4 transition-colors ${
-              c.unreadByAdmin
-                ? "border-violet bg-violet/5 cursor-pointer"
-                : "border-violet/15"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-semibold text-sm flex items-center gap-2">
-                  {c.name} {c.subject && `— ${c.subject}`}
-                  {c.unreadByAdmin && (
-                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-white bg-violet px-2 py-0.5 rounded-full">
-                      New
-                    </span>
+        {contacts.map((c) => {
+          const isOpen = expandedId === c.id;
+          return (
+            <div
+              key={c.id}
+              onClick={() => toggleExpand(c)}
+              className={`border rounded-xl p-4 transition-colors cursor-pointer ${
+                c.unreadByAdmin ? "border-violet bg-violet/5" : "border-violet/15"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm flex items-center gap-2">
+                    {c.name} {c.subject && `— ${c.subject}`}
+                    {c.unreadByAdmin && (
+                      <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-white bg-violet px-2 py-0.5 rounded-full">
+                        New
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs opacity-60">
+                    {c.email} {c.phone && `· ${c.phone}`} {c.country && `· ${c.country}`}
+                  </p>
+                  {!isOpen && (
+                    <p className="text-sm opacity-80 mt-2 truncate">{c.message}</p>
                   )}
-                </p>
-                <p className="text-xs opacity-60">{c.email} {c.phone && `· ${c.phone}`}</p>
-                <p className="text-sm opacity-80 mt-2">{c.message}</p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <FiChevronDown
+                    className={`text-violet/60 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(c.id);
+                    }}
+                    className="text-red-500 hover:text-red-600"
+                  >
+                    <FiTrash2 />
+                  </button>
+                </div>
               </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(c.id);
-                }}
-                className="text-red-500 hover:text-red-600 shrink-0"
-              >
-                <FiTrash2 />
-              </button>
+
+              {isOpen && (
+                <div
+                  className="mt-3 pt-3 border-t border-violet/10 space-y-2 text-sm"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p><span className="font-semibold">Name:</span> {c.name || "—"}</p>
+                  <p><span className="font-semibold">Email:</span> {c.email || "—"}</p>
+                  <p className="flex items-center gap-1">
+                    <FiPhone className="text-violet/60" />
+                    <span className="font-semibold">Phone:</span> {c.phone || "—"}
+                  </p>
+                  <p className="flex items-center gap-1">
+                    <FiGlobe className="text-violet/60" />
+                    <span className="font-semibold">Country:</span> {c.country || "Unknown"}
+                  </p>
+                  {c.subject && <p><span className="font-semibold">Subject:</span> {c.subject}</p>}
+                  <p className="opacity-80"><span className="font-semibold">Message:</span> {c.message}</p>
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
         {contacts.length === 0 && <p className="text-sm opacity-60">No contact messages yet.</p>}
       </div>
     </div>

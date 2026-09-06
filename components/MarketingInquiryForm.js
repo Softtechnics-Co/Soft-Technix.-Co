@@ -6,6 +6,7 @@ import { collection, addDoc } from "firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
+import { detectVisitorCountry } from "@/lib/geo";
 
 const DEFAULT_SERVICES = [
   "Meta Ad Campaign Management",
@@ -45,6 +46,7 @@ export default function MarketingInquiryForm({
     setError("");
     setLoading(true);
     try {
+      const country = await detectVisitorCountry();
       await addDoc(collection(db, "quoteRequests"), {
         name: formData.name,
         email: formData.email,
@@ -53,6 +55,7 @@ export default function MarketingInquiryForm({
         budget: "",
         timeline: "",
         details: formData.details,
+        country,
         referredBy: null,
         createdAt: new Date(),
         unreadByAdmin: true,

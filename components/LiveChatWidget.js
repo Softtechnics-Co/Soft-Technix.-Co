@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { FiMessageCircle, FiX, FiSend } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
+import { detectVisitorCountry } from "@/lib/geo";
 
 function getVisitorId() {
   if (typeof window === "undefined") return null;
@@ -87,10 +88,12 @@ export default function LiveChatWidget() {
     if (!name.trim() || !chatId) return;
     localStorage.setItem("softtechnix-visitor-name", name.trim());
     setNameSet(true);
+    const country = await detectVisitorCountry();
     await setDoc(
       doc(db, "chats", chatId),
       {
         name: name.trim(),
+        country,
         projectName: projectContext?.name || null,
         updatedAt: serverTimestamp(),
         lastMessage: "Started a conversation",

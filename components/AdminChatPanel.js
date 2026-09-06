@@ -14,7 +14,7 @@ import {
   query,
   serverTimestamp,
 } from "firebase/firestore";
-import { FiSend, FiUser, FiTrash2 } from "react-icons/fi";
+import { FiSend, FiUser, FiTrash2, FiGlobe } from "react-icons/fi";
 import { sendClientNotification } from "@/lib/notify";
 
 export default function AdminChatPanel() {
@@ -151,6 +151,11 @@ export default function AdminChatPanel() {
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{s.name || "Visitor"}</p>
                 <p className="text-xs opacity-60 truncate">{s.lastMessage}</p>
+                {s.country && (
+                  <p className="text-[10px] opacity-50 flex items-center gap-1 mt-0.5">
+                    <FiGlobe size={10} /> {s.country}
+                  </p>
+                )}
               </div>
               {s.unreadByAdmin && (
                 <span className="h-2 w-2 rounded-full bg-violet shrink-0 mt-1" />
@@ -174,8 +179,14 @@ export default function AdminChatPanel() {
           </div>
         ) : (
           <>
-            <div className="px-4 py-3 border-b border-violet/10 font-semibold text-sm">
-              {activeSession.name || "Visitor"}
+            <div className="px-4 py-3 border-b border-violet/10">
+              <p className="font-semibold text-sm">{activeSession.name || "Visitor"}</p>
+              {activeSession.country && (
+                <p className="text-xs opacity-60 flex items-center gap-1 mt-0.5">
+                  <FiGlobe size={11} /> {activeSession.country}
+                  {activeSession.projectName && ` · ${activeSession.projectName}`}
+                </p>
+              )}
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
               {messages.map((m) => (

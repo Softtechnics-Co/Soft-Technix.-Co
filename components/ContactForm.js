@@ -7,6 +7,7 @@ import { collection, addDoc } from "firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG, isEmailJsConfigured } from "@/lib/emailjs";
 import { trackEvent } from "@/lib/tracking";
+import { detectVisitorCountry } from "@/lib/geo";
 import Reveal from "./Reveal";
 
 const initialState = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -37,8 +38,10 @@ export default function ContactForm() {
     setLoading(true);
 
     try {
+      const country = await detectVisitorCountry();
       await addDoc(collection(db, "contacts"), {
         ...formData,
+        country,
         createdAt: new Date(),
         unreadByAdmin: true,
       });
