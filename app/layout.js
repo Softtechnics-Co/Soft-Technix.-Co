@@ -42,6 +42,13 @@ export const metadata = {
     "software agency Pakistan",
   ],
   robots: { index: true, follow: true },
+  // Google Search Console "HTML tag" verification method — an alternative to
+  // the DNS TXT record method. Paste the token Search Console gives you (just
+  // the value, not the full <meta> tag) into NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  // in your .env / hosting env vars. Leaving it unset omits the tag entirely.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+  }),
   alternates: {
     canonical: SITE_URL,
     types: { "application/rss+xml": `${SITE_URL}/rss.xml` },

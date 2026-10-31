@@ -3,8 +3,12 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin"],
+      disallow: [
+        "/admin", // internal dashboard — not public content
+        "/portal", // signed-in client portal — private, per-client data
+      ],
     },
     sitemap: "https://www.softtechnix.com/sitemap.xml",
+    host: "https://www.softtechnix.com",
   };
 }
