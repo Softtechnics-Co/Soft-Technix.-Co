@@ -14,11 +14,21 @@ const defaultAvatar =
 
 const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer" };
 
+// The four service groups the team is organised into. New members added from
+// the admin panel pick one of these keys; members without a valid group fall
+// under "Team". Groups with nobody in them are hidden automatically.
+export const TEAM_GROUPS = [
+  { key: "web", label: "Web Development" },
+  { key: "software", label: "Software & Mobile Development" },
+  { key: "design", label: "Graphic Design" },
+  { key: "marketing", label: "Digital Marketing & SEO" },
+];
+
 const staticTeam = [
-  { name: "Mubbshir", role: "Frontend Developer" },
-  { name: "Muhammad Amin Motiwala", role: "Graphic Design & Figma" },
-  { name: "Muhammad Junaid Ali", role: "SEO and Digital Marketing" },
-  { name: "Muhammad Umar Jafar", role: "Laravel PHP Developer" },
+  { name: "Mubbshir", role: "Frontend Developer", group: "web" },
+  { name: "Muhammad Umar Jafar", role: "Laravel PHP Developer", group: "web" },
+  { name: "Muhammad Amin Motiwala", role: "Graphic Design & Figma", group: "design" },
+  { name: "Muhammad Junaid Ali", role: "SEO and Digital Marketing", group: "marketing" },
 ];
 
 export default function Introduce() {
@@ -36,6 +46,15 @@ export default function Introduce() {
   }, []);
 
   const team = [...staticTeam, ...dynamicTeam];
+  const validKeys = TEAM_GROUPS.map((g) => g.key);
+  const groups = [...TEAM_GROUPS, { key: "other", label: "Team" }]
+    .map((g) => ({
+      ...g,
+      members: team.filter((m) =>
+        g.key === "other" ? !validKeys.includes(m.group) : m.group === g.key
+      ),
+    }))
+    .filter((g) => g.members.length > 0);
 
   return (
     <div className="relative overflow-hidden">
@@ -84,23 +103,32 @@ export default function Introduce() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto pb-8">
-          {team.map((member, i) => (
-            <Reveal key={member.name} delay={i * 100} className="text-center space-y-3">
-              <div className="mx-auto w-24 h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden border-4 border-violet/40 shadow-lg bg-white hover:scale-105 transition-transform duration-300">
-                <Image
-                  src={defaultAvatar}
-                  alt={member.name}
-                  width={128}
-                  height={128}
-                  className="w-full h-full object-contain p-2"
-                />
-              </div>
-              <h3 className="font-bold text-sm lg:text-base">{member.name}</h3>
-              <p className="text-xs lg:text-sm opacity-70">{member.role}</p>
+        {groups.map((g) => (
+          <div key={g.key} className="max-w-5xl mx-auto px-4 mb-12">
+            <Reveal className="text-center mb-8">
+              <h3 className="text-xl lg:text-2xl font-display font-bold">
+                <span className="text-violet">{g.label}</span>
+              </h3>
             </Reveal>
-          ))}
-        </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              {g.members.map((member, i) => (
+                <Reveal key={member.id || member.name} delay={i * 100} className="text-center space-y-3">
+                  <div className="mx-auto w-24 h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden border-4 border-violet/40 shadow-lg bg-white hover:scale-105 transition-transform duration-300">
+                    <Image
+                      src={defaultAvatar}
+                      alt={member.name}
+                      width={128}
+                      height={128}
+                      className="w-full h-full object-contain p-2"
+                    />
+                  </div>
+                  <h3 className="font-bold text-sm lg:text-base">{member.name}</h3>
+                  <p className="text-xs lg:text-sm opacity-70">{member.role}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

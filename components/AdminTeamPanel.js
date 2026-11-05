@@ -12,10 +12,11 @@ import {
   query,
 } from "firebase/firestore";
 import { FiTrash2 } from "react-icons/fi";
+import { TEAM_GROUPS } from "./Introduce";
 
 export default function AdminTeamPanel() {
   const [team, setTeam] = useState([]);
-  const [form, setForm] = useState({ name: "", role: "" });
+  const [form, setForm] = useState({ name: "", role: "", group: TEAM_GROUPS[0].key });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function AdminTeamPanel() {
     if (!form.name || !form.role) return;
     setSaving(true);
     await addDoc(collection(db, "team"), { ...form, createdAt: new Date() });
-    setForm({ name: "", role: "" });
+    setForm({ name: "", role: "", group: form.group });
     setSaving(false);
   };
 
@@ -55,6 +56,15 @@ export default function AdminTeamPanel() {
           placeholder="Role"
           className="w-full px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
         />
+        <select
+          value={form.group}
+          onChange={(e) => setForm({ ...form, group: e.target.value })}
+          className="w-full px-4 py-2.5 rounded-lg border border-violet/20 bg-white/70 dark:bg-white/5 outline-none focus:border-violet"
+        >
+          {TEAM_GROUPS.map((g) => (
+            <option key={g.key} value={g.key}>{g.label}</option>
+          ))}
+        </select>
         <button
           type="submit"
           disabled={saving}
@@ -70,7 +80,7 @@ export default function AdminTeamPanel() {
           <div key={m.id} className="flex items-start justify-between gap-4 border border-violet/15 rounded-xl p-4">
             <div>
               <p className="font-semibold text-sm">{m.name}</p>
-              <p className="text-xs opacity-60">{m.role}</p>
+              <p className="text-xs opacity-60">{m.role} · {TEAM_GROUPS.find((g) => g.key === m.group)?.label || "Team"}</p>
             </div>
             <button onClick={() => handleDelete(m.id)} className="text-red-500 hover:text-red-600 shrink-0">
               <FiTrash2 />
