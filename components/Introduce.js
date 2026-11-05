@@ -14,19 +14,26 @@ const defaultAvatar =
 
 const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer" };
 
-// The four service groups the team is organised into. New members added from
-// the admin panel pick one of these keys; members without a valid group fall
-// under "Team". Groups with nobody in them are hidden automatically.
+// Team groups, in display order. "target" is how many people each group should
+// have; it is only a reminder for you (shown nowhere on the site). Groups with
+// nobody in them are hidden automatically, so nothing looks empty.
+// To add someone permanently, add a line to staticTeam below:
+//   { name: "Full Name", role: "Their Role", group: "frontend" },
+// or add them from Admin panel -> Team (pick the group in the dropdown).
 export const TEAM_GROUPS = [
-  { key: "web", label: "Web Development" },
-  { key: "software", label: "Software & Mobile Development" },
-  { key: "design", label: "Graphic Design" },
-  { key: "marketing", label: "Digital Marketing & SEO" },
+  { key: "frontend", label: "Frontend Development", target: 4 },
+  { key: "backend", label: "Backend Development", target: 4 },
+  { key: "mobile", label: "Mobile Application Development", target: 4 },
+  { key: "software", label: "Software Development", target: 4 },
+  { key: "design", label: "Graphic Design", target: 4 },
+  { key: "video", label: "Video Editing", target: 3 },
+  { key: "marketing", label: "Digital Marketing", target: 5 },
+  { key: "seo", label: "SEO", target: 3 },
 ];
 
 const staticTeam = [
-  { name: "Mubbshir", role: "Frontend Developer", group: "web" },
-  { name: "Muhammad Umar Jafar", role: "Laravel PHP Developer", group: "web" },
+  { name: "Mubbshir", role: "Frontend Developer", group: "frontend" },
+  { name: "Muhammad Umar Jafar", role: "Laravel PHP Developer", group: "backend" },
   { name: "Muhammad Amin Motiwala", role: "Graphic Design & Figma", group: "design" },
   { name: "Muhammad Junaid Ali", role: "SEO and Digital Marketing", group: "marketing" },
 ];
