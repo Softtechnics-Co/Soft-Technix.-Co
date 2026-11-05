@@ -14,6 +14,13 @@ const defaultAvatar =
 
 const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer" };
 
+// Until real names are added, each group is topped up to its "target" with
+// generic "Team Member" cards so the layout is visible. As soon as you add a
+// real person to a group (staticTeam below, or Admin panel -> Team) one
+// placeholder in that group disappears automatically. Set to false to hide
+// all placeholders.
+const SHOW_PLACEHOLDERS = true;
+
 // Team groups, in display order. "target" is how many people each group should
 // have; it is only a reminder for you (shown nowhere on the site). Groups with
 // nobody in them are hidden automatically, so nothing looks empty.
@@ -21,14 +28,14 @@ const founder = { name: "Muhammad Owais", role: "Co-Founder & Software Engineer"
 //   { name: "Full Name", role: "Their Role", group: "frontend" },
 // or add them from Admin panel -> Team (pick the group in the dropdown).
 export const TEAM_GROUPS = [
-  { key: "frontend", label: "Frontend Development", target: 4 },
-  { key: "backend", label: "Backend Development", target: 4 },
-  { key: "mobile", label: "Mobile Application Development", target: 4 },
-  { key: "software", label: "Software Development", target: 4 },
-  { key: "design", label: "Graphic Design", target: 4 },
-  { key: "video", label: "Video Editing", target: 3 },
-  { key: "marketing", label: "Digital Marketing", target: 5 },
-  { key: "seo", label: "SEO", target: 3 },
+  { key: "frontend", role: "Frontend Developer", label: "Frontend Development", target: 4 },
+  { key: "backend", role: "Backend Developer", label: "Backend Development", target: 4 },
+  { key: "mobile", role: "Mobile App Developer", label: "Mobile Application Development", target: 4 },
+  { key: "software", role: "Software Developer", label: "Software Development", target: 4 },
+  { key: "design", role: "Graphic Designer", label: "Graphic Design", target: 4 },
+  { key: "video", role: "Video Editor", label: "Video Editing", target: 3 },
+  { key: "marketing", role: "Digital Marketer", label: "Digital Marketing", target: 5 },
+  { key: "seo", role: "SEO Specialist", label: "SEO", target: 3 },
 ];
 
 const staticTeam = [
@@ -54,12 +61,22 @@ export default function Introduce() {
 
   const team = [...staticTeam, ...dynamicTeam];
   const validKeys = TEAM_GROUPS.map((g) => g.key);
+  const placeholdersFor = (g) =>
+    !SHOW_PLACEHOLDERS
+      ? []
+      : Array.from(
+          { length: Math.max(0, g.target - team.filter((m) => m.group === g.key).length) },
+          (_, i) => ({ name: "Team Member", role: g.role, group: g.key, id: `ph-${g.key}-${i}` })
+        );
   const groups = [...TEAM_GROUPS, { key: "other", label: "Team" }]
     .map((g) => ({
       ...g,
-      members: team.filter((m) =>
-        g.key === "other" ? !validKeys.includes(m.group) : m.group === g.key
-      ),
+      members: [
+        ...team.filter((m) =>
+          g.key === "other" ? !validKeys.includes(m.group) : m.group === g.key
+        ),
+        ...(g.key === "other" ? [] : placeholdersFor(g)),
+      ],
     }))
     .filter((g) => g.members.length > 0);
 
