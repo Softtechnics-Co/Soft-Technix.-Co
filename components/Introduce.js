@@ -70,7 +70,8 @@ const staticTeam = [
   { name: "Rida", role: "Digital Marketer", group: "marketing" },
   { name: "Afiya", role: "Digital Marketer", group: "marketing" },
   { name: "Tuba", role: "SEO Specialist", group: "seo" },
-  { name: "Rabia Ramzan", role: "SEO Specialist", group: "seo" },
+  { name: "Rabia", role: "SEO Specialist", group: "seo" },
+  { name: "Ramzan", role: "SEO Specialist", group: "seo" },
 ];
 
 export default function Introduce() {
