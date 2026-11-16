@@ -1,6 +1,7 @@
 import Techstack from "@/components/Techstack";
 import ServicesHeading from "@/components/ServicesHeading";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import SoftwareProducts from "@/components/SoftwareProducts";
 
 export const metadata = {
   alternates: { canonical: "https://www.softtechnix.com/services" },
@@ -21,6 +22,7 @@ export default function ServicesPage() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} />
       <ServicesHeading />
       <Techstack />
+      <SoftwareProducts />
     </div>
   );
 }
