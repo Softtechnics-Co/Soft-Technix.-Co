@@ -13,7 +13,6 @@ const products = [
     name: "Accounting Software",
     about:
       "Vouchers, ledgers, parties and financial reports in one place — built for Pakistani businesses.",
-    tags: ["React", "Node.js", "MongoDB"],
     image: "/software/accounting.png",
     demo: "https://debug-henna.vercel.app",
   },
@@ -21,7 +20,6 @@ const products = [
     name: "Restaurant Management System",
     about:
       "Orders, tables, kitchen queue and menu management with a fast, simple login for staff.",
-    tags: ["Next.js", "Node.js", "MongoDB"],
     image: "/software/restaurant.png",
     demo: "https://united-food-center-py19.vercel.app/login",
   },
@@ -29,7 +27,6 @@ const products = [
     name: "Stock Management Software",
     about:
       "Track inventory, purchases, sales and suppliers, with low-stock alerts and clear reports.",
-    tags: ["React", "Node.js", "MongoDB"],
     image: "/software/stock.png",
     demo: "https://stock-management-system-sccp.vercel.app",
   },
@@ -37,7 +34,6 @@ const products = [
     name: "Hospital Management System",
     about:
       "Patients, appointments, IPD, pharmacy, lab and billing — one connected system for clinics and hospitals.",
-    tags: ["Node.js", "MongoDB", "Express"],
     image: "/software/hospital.png",
     comingSoon: true,
   },
@@ -45,7 +41,6 @@ const products = [
     name: "School Management System (LMS)",
     about:
       "Students, classes, attendance, fees and exams, with a learning portal for teachers and parents.",
-    tags: ["Next.js", "Node.js", "MongoDB"],
     image: "/software/school.png",
     comingSoon: true,
   },
@@ -53,7 +48,6 @@ const products = [
     name: "FBR Digital Invoices",
     about:
       "Create and manage sales-tax invoices for your business, with customers, items and clear invoice reports.",
-    tags: ["Next.js", "MongoDB", "PDF Export"],
     image: "/software/fbr-invoice.png",
     demo: "https://dight-invoice.vercel.app",
   },
@@ -90,16 +84,6 @@ export default function SoftwareProducts() {
               </div>
               <div className="flex flex-col gap-3 flex-1">
                 <h3 className="font-display text-xl font-semibold">{p.name}</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[11px] font-mono px-2 py-0.5 rounded-full border border-violet/25 text-violet"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
                 <p className="text-sm opacity-80 leading-relaxed flex-1">{p.about}</p>
                 {p.demo ? (
                   <a
