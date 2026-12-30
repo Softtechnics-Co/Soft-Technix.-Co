@@ -1,4 +1,4 @@
-# Soft Technix — Client + Server (alag alag)
+# Soft Technix — Client + Server
 
 ```
 client/   Next.js 14 website (Vercel par deploy)
