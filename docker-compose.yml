@@ -1,9 +1,0 @@
-services:
-  softtechnix:
-    build: .
-    container_name: softtechnix-web
-    restart: unless-stopped
-    ports:
-      - "8087:3000"
-    environment:
-      - NODE_ENV=production
